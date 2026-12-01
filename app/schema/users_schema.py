@@ -9,7 +9,7 @@ class User(BaseModel):
     email:str
     password_hash:str
     address:str |None =None
-    role: Literal["customer", "owner", "admin"]= "customer"
+    role: Literal["customer", "owner", "admin", "driver"]= "customer"
     is_active:bool=True
 
 class UserPublic(BaseModel):
@@ -18,7 +18,7 @@ class UserPublic(BaseModel):
     last_name: str=Field(min_length=1)
     email:str
     address:str |None =None
-    role: Literal["customer", "owner", "admin"]= "customer"
+    role: Literal["customer", "owner", "admin", "driver"]= "customer"
     is_active:bool=True
 
 
