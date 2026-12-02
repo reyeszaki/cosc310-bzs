@@ -1,3 +1,6 @@
+from app.services.cart_service import cart_checkout_id, cart_lock
+
+
 class CheckoutService:
     def __init__(self, users, carts, menus, restaurants, orders):
         self.users = users
@@ -10,11 +13,21 @@ class CheckoutService:
         customer = self.users.require_active(customer_id)
         if customer.role != "customer":
             raise PermissionError("Only customers can checkout")
+        with cart_lock:
+            cart = self.carts.get_saved_cart(customer_id)
+            if cart is None or not cart["items"]:
+                raise ValueError("Cart is empty")
+            checkout_id = cart_checkout_id(cart)
+            order = self.orders.find_checkout_order(customer_id, checkout_id)
+            if order is None:
+                order = self._place_order(customer, cart, checkout_id)
+            # A retry completes the clear for the same saved cart and order.
+            self.carts.clear_cart(customer_id)
+            return order
+
+    def _place_order(self, customer, cart: dict, checkout_id: str):
         if customer.address is None or not customer.address.strip():
             raise ValueError("A delivery address is required")
-        cart = self.carts.get_saved_cart(customer_id)
-        if cart is None or not cart["items"]:
-            raise ValueError("Cart is empty")
         restaurant_id = cart["restaurant_id"]
         restaurant = self.restaurants.get_by_id(restaurant_id)
         if restaurant is None:
@@ -53,10 +66,7 @@ class CheckoutService:
                 "quantity": quantity,
                 "line_total": line_cents / 100,
             })
-        order = self.orders.create_order(
-            customer_id, restaurant_id, customer.address.strip(),
-            order_items, total_cents / 100,
+        return self.orders.create_order(
+            customer.id, restaurant_id, customer.address.strip(),
+            order_items, total_cents / 100, checkout_id,
         )
-        # Clear only after the order saves successfully.
-        self.carts.clear_cart(customer_id)
-        return order

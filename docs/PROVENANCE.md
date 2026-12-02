@@ -123,3 +123,13 @@ Each member should record their own AI use. Work written by a student using AI o
 - **Influence:** I used Codex to help connect the customer pages to our API. It generated the draft JavaScript, HTML changes and documentation. I tested the customer flow in the browser and confirmed it worked. Teammate review is still pending.
 - **Validation:** All 58 pytest tests passed. Browser checks with temporary data covered signing in, editing the cart, placing an order, viewing orders and signing out. A full server restart was not tested.
 - **Limitations:** Owner/admin permissions and protection against repeated or simultaneous checkouts still need work.
+
+
+## M3 checkout recovery
+
+- **Student:** Jean Zachary Reyes. Related story: [#60](https://github.com/reyeszaki/cosc310-bzs/issues/60).
+- **Artifact:** Checkout retry recovery, cart and order write coordination, customer retry handling, regression tests, and checkout documentation.
+- **Label:** AI-ASSISTED
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex audited the existing checkout and drafted the implementation, tests, and documentation from the approved plan. Jean approved the task scope. Implementation review is pending.
+- **Validation:** Codex ran the focused checkout and cart tests, the complete pytest suite, and a JavaScript syntax check. The pytest tests use temporary checkout data.

@@ -254,30 +254,19 @@ async function checkoutCustomer() {
   checkoutBusy = true;
   document.getElementById("checkoutButton").disabled = true;
   document.getElementById("shoppingMessage").textContent = "Placing your order...";
-  let saved = false;
-  let uncertainFailure = false;
   try {
     const order = await customerRequest("/checkout", "POST");
-    saved = true;
     const confirmation = document.getElementById("orderConfirmation");
     confirmation.replaceChildren();
     appendOrder(confirmation, order);
     document.getElementById("shoppingMessage").textContent = "Order placed successfully.";
     await loadCustomerOrders();
   } catch (error) {
-    uncertainFailure = !error.status || error.status >= 500;
-    document.getElementById("shoppingMessage").textContent = uncertainFailure
-      ? error.message + " Refresh your orders before retrying."
-      : error.message;
+    document.getElementById("shoppingMessage").textContent = error.message;
+    if (!error.status || error.status >= 500) await loadCustomerOrders();
   } finally {
     checkoutBusy = false;
-    if (customerToken) {
-      await loadCustomerCart();
-      // Only lock retry after an uncertain network/5xx failure where the order may have saved.
-      if (!saved && uncertainFailure) {
-        document.getElementById("checkoutButton").disabled = true;
-      }
-    }
+    if (customerToken) await loadCustomerCart();
   }
 }
 

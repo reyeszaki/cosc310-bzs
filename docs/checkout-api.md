@@ -17,7 +17,25 @@ Endpoints:
     GET /orders
     GET /orders/{order_id}
 
-The customer page now connects to these endpoints. Payments, taxes and delivery fees are not included. Saving an order and clearing the cart happen separately. If the order saves but clearing the cart fails, both will remain. Handling simultaneous checkouts and repeated requests is still unfinished. These could create duplicate orders or overwrite data.
+## Checkout recovery
+
+Checkout validates the current cart and saves the order before clearing the cart.
+If the order save fails, the cart is kept. If the order saves but the cart clear
+fails, checkout returns a server error. Retrying with that cart returns the
+existing order and finishes clearing the cart. Item edits on a cart that already
+has an order return a conflict until the customer retries checkout or clears it.
+
+Each saved nonempty cart gets a new checkout ID when edited. The order stores the
+customer and cart checkout ID together, so the recovery check survives an API
+restart. Existing carts without an ID can still be checked out. Orders saved
+before checkout IDs were introduced cannot be matched to a leftover cart
+automatically.
+
+Cart writes and the checkout workflow share a lock in the API process. Use a
+single API process with this JSON storage. The cart and order files are separate,
+so they can temporarily disagree after a failed clear. A checkout against an
+already emptied cart returns a conflict. A newly filled cart can place a new order,
+even if it contains the same items.
 
 See the PR verification update below for the checks run on this integration.
 

@@ -8,9 +8,10 @@ class OrderService:
         self.repository = repository
 
     def create_order(self, customer_id: int, restaurant_id: int, address: str,
-                     items: list[dict], total: float) -> Order:
+                     items: list[dict], total: float, checkout_id: str) -> Order:
         fields = {
             "customer_id": customer_id,
+            "checkout_id": checkout_id,
             "restaurant_id": restaurant_id,
             "delivery_address": address,
             "items": items,
@@ -19,6 +20,10 @@ class OrderService:
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
         return Order(**self.repository.create(fields))
+
+    def find_checkout_order(self, customer_id: int, checkout_id: str) -> Order | None:
+        order = self.repository.get_by_checkout(customer_id, checkout_id)
+        return Order(**order) if order is not None else None
 
     def get_order(self, customer_id: int, order_id: int) -> Order:
         order = self.repository.get_by_id(order_id)

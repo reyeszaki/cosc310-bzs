@@ -1,12 +1,21 @@
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.repository.orders_repo import OrderRepository
 from app.repository.users_repo import UserRepository
 from app.schema.users_schema import UserPublic
+from app.services.orders_service import OrderService
 from app.services.users_service import UserService
 
 user_repo = UserRepository()
 user_service = UserService(user_repo)
+
+order_service = OrderService(OrderRepository())
+
+
+def get_order_service() -> OrderService:
+    return order_service
+
 
 bearer = HTTPBearer(auto_error=False)
 
