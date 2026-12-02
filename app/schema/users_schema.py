@@ -45,7 +45,6 @@ class UpdateUser(BaseModel):
     name: str | None =Field(default=None, min_length=1)
     last_name: str | None =Field(default=None, min_length=1)
     email:str | None = None
-    password:str | None =Field(default= None, min_length=8)
     address: str | None = Field(default=None, min_length=1)
 
     @model_validator(mode="after")
@@ -57,6 +56,10 @@ class UpdateUser(BaseModel):
                 raise ValueError("Fields cannot be null")
         return self
 
-    
+class ChangePassword(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+    current_password:str
+    new_password:str=Field(min_length=8)
+
 
 

@@ -2,7 +2,7 @@ import hashlib
 import hmac
 import secrets
 from app.repository.users_repo import UserRepository
-from app.schema.users_schema import CreateUser, LoginRequest, LoginResponse, UpdateUser, UserPublic
+from app.schema.users_schema import CreateUser, LoginRequest, LoginResponse, UpdateUser, UserPublic, ChangePassword
 
 def hash_password(plain:str)-> str:
     salt=secrets.token_hex(16)
@@ -79,8 +79,6 @@ class UserService:
             other = self.repository.get_by_email(fields["email"])
             if other is not None and other["id"] != user_id:
                 raise ValueError("Email already registered")
-        if "password" in fields:
-            fields["password_hash"] = hash_password(fields.pop("password"))
         row = self.repository.update(user_id, fields)
         return self._to_public(row)
 
@@ -90,4 +88,16 @@ class UserService:
         self._sessions = {token: uid for token, uid in self._sessions.items() if uid != user_id}
         return self._to_public(row)
 
-
+    def change_password(self, user_id:int, request: ChangePassword, keep_token:str)-> None:
+        row=self.repository.get_by_id(user_id)
+        if row is None:
+            raise LookupError(f"User with id {user_id} not found")
+        if not verify_password(request.current_password, row["password_hash"]):
+            raise PermissionError("Current password is incorrect")
+        if verify_password(request.new_password, row["password_hash"]):
+            raise ValueError("New password must be different than current one")
+        self.repository.update(user_id, {"password_hash": hash_password(request.new_password)})
+        self._sessions={
+            token:uid for token, uid in self._sessions.items()
+            if uid != user_id or token== keep_token 
+        }

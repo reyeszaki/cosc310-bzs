@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fastapi.security import HTTPAuthorizationCredentials
 
 from app.api.dependencies import bearer, get_current_user, require_role, user_service
-from app.schema.users_schema import CreateUser, LoginRequest, LoginResponse, UpdateUser, UserPublic
+from app.schema.users_schema import CreateUser, LoginRequest, LoginResponse, UpdateUser, UserPublic, ChangePassword
 
 router = APIRouter(tags=["accounts"])
 
@@ -105,3 +105,25 @@ def get_user(user_id: int, admin: UserPublic = Depends(require_role("admin"))) -
         return user_service.get_user(user_id)
     except LookupError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+
+@router.post(
+    "/users/me/password",
+    status_code= status.HTTP_204_NO_CONTENT,
+    summary="Change the signed-in user's password",
+    responses={
+        400:{"description": "New password is the same as the current one"},
+        401:{"description": "Not authenticated"},
+        403:{"description": "Current password is incorrect"},
+    },
+)
+def change_password(request:ChangePassword,
+                    credentials: HTTPAuthorizationCredentials | None=Depends(bearer), 
+                    user: UserPublic=Depends(get_current_user)) -> Response:
+    try: 
+        user_service.change_password(user.id, request, credentials.credentials)
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+

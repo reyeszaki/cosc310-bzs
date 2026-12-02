@@ -62,3 +62,30 @@ def test_regression_login_ignores_email_case():
     client.post("/users", json=NEW_USER)
     response = client.post("/auth/login", json={"email": "ana@EXAMPLE.CA", "password": "secret123"})
     assert response.status_code == 200
+
+# checks the current password is required and the new one works
+def test_change_password_requires_current_password():
+    token= register_and_login()
+    headers ={"Authorization": f"Bearer {token}"}
+    wrong=client.post("/users/me/password", json={"current_password": "nope12345", "new_password": "newpass123"}, headers=headers)
+    ok=client.post("/users/me/password", json={"current_password": "secret123", "new_password": "newpass123"}, headers=headers)
+    old_login=client.post("/auth/login", json={"email": NEW_USER["email"], "password": "secret123"})
+    new_login = client.post("/auth/login", json={"email": NEW_USER["email"], "password": "newpass123"})
+    assert wrong.status_code==403
+    assert ok.status_code==204
+    assert old_login.status_code==401 and new_login.status_code==200
+
+#checks other loggd-in devices are signed out afer a password change
+def test_change_password_signs_out_other_sessions():
+    first=register_and_login()
+    second=client.post("/auth/login", json={"email": NEW_USER["email"], "password": "secret123"}).json()["access_token"]
+    client.post("/users/me/password", json={"current_password": "secret123", "new_password": "newpass123"}, headers={"Authorization": f"Bearer {first}"})
+    assert client.get("/users/me", headers={"Authorization": f"Bearer {first}"}).status_code == 200
+    assert client.get("/users/me", headers={"Authorization": f"Bearer {second}"}).status_code == 401
+
+#checks that the profile update can no longer change the password
+def test_regression_profile_update_cannot_change_password():
+    token=register_and_login()
+    response=client.put("/users/me", json={"password": "hacked1234"}, headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code==422
+
