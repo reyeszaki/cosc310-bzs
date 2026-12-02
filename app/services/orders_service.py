@@ -7,12 +7,15 @@ class OrderService:
     def __init__(self, repository):
         self.repository = repository
 
-    def create_order(self, customer_id: int, restaurant_id: int, address: str,
-                     items: list[dict], total: float, checkout_id: str) -> Order:
+    def create_order(
+        self, customer_id: int, restaurant_id: int, restaurant_name: str,
+        address: str, items: list[dict], total: float, checkout_id: str,
+    ) -> Order:
         fields = {
             "customer_id": customer_id,
             "checkout_id": checkout_id,
             "restaurant_id": restaurant_id,
+            "restaurant_name": restaurant_name,
             "delivery_address": address,
             "items": items,
             "total": total,

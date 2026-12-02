@@ -13,6 +13,7 @@ class Order(BaseModel):
     id: int
     customer_id: int
     restaurant_id: int
+    restaurant_name: str | None = None
     delivery_address: str
     items: list[OrderItem]
     total: float

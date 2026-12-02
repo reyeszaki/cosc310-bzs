@@ -13,9 +13,15 @@ The order repository creates data/orders.json when it first saves an order.
 Do not overwrite an existing orders file with an empty file.
 
 Endpoints:
-    POST /checkout (bearer token, no request body)
+    POST /checkout?checkout_id=<cart version> (bearer token, no request body)
     GET /orders
     GET /orders/{order_id}
+
+## Restaurant names in order history
+
+New orders store the restaurant name at checkout alongside its ID. The order
+confirmation and history show that saved name after a restaurant is renamed or
+removed. Older orders without a saved name display `Restaurant #<id>`.
 
 ## Checkout recovery
 
@@ -25,16 +31,18 @@ fails, checkout returns a server error. Retrying with that cart returns the
 existing order and finishes clearing the cart. Item edits on a cart that already
 has an order return a conflict until the customer retries checkout or clears it.
 
-Each saved nonempty cart gets a new checkout ID when edited. The order stores the
-customer and cart checkout ID together, so the recovery check survives an API
-restart. Existing carts without an ID can still be checked out. Orders saved
+The cart response includes a checkout ID that changes whenever the cart is
+edited. The customer page sends the ID it displayed and keeps it for retries
+after an uncertain response. The API returns an existing order for that ID
+without clearing a replacement cart. If the cart changed before an order was
+saved, checkout returns a conflict and the customer can review the new cart.
+Older API callers can omit the ID to check out the current cart. Existing carts without an ID can still be checked out. Orders saved
 before checkout IDs were introduced cannot be matched to a leftover cart
 automatically.
 
 Cart writes and the checkout workflow share a lock in the API process. Use a
 single API process with this JSON storage. The cart and order files are separate,
-so they can temporarily disagree after a failed clear. A checkout against an
-already emptied cart returns a conflict. A newly filled cart can place a new order,
+so they can temporarily disagree after a failed clear. Checkout without an ID returns a conflict if the cart is already empty. A newly filled cart can place a new order,
 even if it contains the same items.
 
 See the PR verification update below for the checks run on this integration.

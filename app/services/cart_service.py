@@ -129,9 +129,9 @@ class CartService:
         return cart
 
     def _save_cart(self, cart: dict) -> Cart:
-        cart_with_totals = self._cart_with_totals(cart)
         if cart["items"]:
             cart["checkout_id"] = uuid4().hex
+        cart_with_totals = self._cart_with_totals(cart)
         self.cart_repo.save(cart)
         return cart_with_totals
 
@@ -163,6 +163,7 @@ class CartService:
         return Cart(
             customer_id=cart["customer_id"],
             restaurant_id=cart["restaurant_id"],
+            checkout_id=cart_checkout_id(cart) if cart["items"] else None,
             items=items,
             subtotal=subtotal,
             total=subtotal,

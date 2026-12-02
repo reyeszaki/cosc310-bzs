@@ -131,5 +131,15 @@ Each member should record their own AI use. Work written by a student using AI o
 - **Artifact:** Checkout retry recovery, cart and order write coordination, customer retry handling, regression tests, and checkout documentation.
 - **Label:** AI-ASSISTED
 - **AI tool:** OpenAI Codex.
-- **Influence:** Codex audited the existing checkout and drafted the implementation, tests, and documentation from the approved plan. Jean approved the task scope. Implementation review is pending.
+- **Influence:** Codex drafted the checkout changes, tests, and documentation. During final review, Codex reproduced a stale retry against a replacement cart. Jean approved sending the displayed cart ID with checkout, and Codex implemented and tested that change.
 - **Validation:** Codex ran the focused checkout and cart tests, the complete pytest suite, and a JavaScript syntax check. The pytest tests use temporary checkout data.
+
+
+## M3 restaurant names in order history
+
+- **Student:** Jean Zachary Reyes. Related story: [#71](https://github.com/reyeszaki/cosc310-bzs/issues/71).
+- **Artifact:** Restaurant name snapshot at checkout, order history display, and regression tests for renamed and removed restaurants and older orders.
+- **Label:** AI-ASSISTED
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex drafted the implementation, tests, and documentation after Jean approved the task.
+- **Validation:** Codex ran the focused checkout tests, the full pytest suite, and checked the name and ID fallback in the order card renderer.

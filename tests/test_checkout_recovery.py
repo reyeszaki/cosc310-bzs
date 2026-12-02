@@ -150,3 +150,35 @@ def test_checkout_reports_order_file_permission_failure_as_server_error(
 
     assert response.status_code == 500
     assert response.json()["detail"] == "Could not finish checkout. Check your orders or retry checkout."
+
+
+def test_checkout_retry_preserves_replacement_cart(setup_checkout):
+    client, _, headers, _, _, _, cart_repo, order_repo = setup_checkout
+    checkout_id = client.get("/cart", headers=headers).json()["checkout_id"]
+    route = f"/checkout?checkout_id={checkout_id}"
+    placed = client.post(route, headers=headers)
+    assert placed.status_code == 201
+    assert client.post("/cart/items", headers=headers, json={
+        "restaurant_id": 1, "menu_item_id": 1, "quantity": 1,
+    }).status_code == 201
+    replacement = cart_repo.get_by_customer(1)
+
+    retry = client.post(route, headers=headers)
+
+    assert retry.status_code == 201
+    assert retry.json()["id"] == placed.json()["id"]
+    assert cart_repo.get_by_customer(1) == replacement
+    assert len(order_repo.get_all()) == 1
+
+
+def test_checkout_rejects_an_outdated_cart_version(setup_checkout):
+    client, _, headers, _, _, _, cart_repo, order_repo = setup_checkout
+    checkout_id = client.get("/cart", headers=headers).json()["checkout_id"]
+    assert client.patch("/cart/items/1", headers=headers, json={"quantity": 3}).status_code == 200
+    updated = cart_repo.get_by_customer(1)
+
+    response = client.post(f"/checkout?checkout_id={checkout_id}", headers=headers)
+
+    assert response.status_code == 409
+    assert cart_repo.get_by_customer(1) == updated
+    assert order_repo.get_all() == []

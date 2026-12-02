@@ -28,9 +28,10 @@ def get_checkout_service(
 def checkout(
     user: UserPublic = Depends(require_role("customer")),
     service=Depends(get_checkout_service),
+    checkout_id: str | None = None,
 ) -> Order:
     try:
-        return service.checkout(user.id)
+        return service.checkout(user.id, checkout_id)
     except LookupError as error:
         raise HTTPException(status_code=404, detail=str(error))
     except ValueError as error:

@@ -75,6 +75,47 @@ def test_address_changes_do_not_rewrite_saved_order(setup_checkout):
     assert saved["delivery_address"] == "12 Home St"
 
 
+def test_restaurant_rename_does_not_rewrite_saved_order_name(setup_checkout):
+    client, folder, headers, _, _, _, _, _ = setup_checkout
+    placed = client.post("/checkout", headers=headers)
+    assert placed.status_code == 201
+    order_id = placed.json()["id"]
+    restaurant_file = folder / "restaurants.json"
+    restaurants = json.loads(restaurant_file.read_text())
+    restaurants[0]["name"] = "Renamed Cafe"
+    restaurant_file.write_text(json.dumps(restaurants))
+
+    order = client.get(f"/orders/{order_id}", headers=headers).json()
+
+    assert order["restaurant_name"] == "Cafe"
+
+
+def test_removed_restaurant_keeps_its_name_in_order_history(setup_checkout):
+    client, folder, headers, _, _, _, _, _ = setup_checkout
+    placed = client.post("/checkout", headers=headers)
+    assert placed.status_code == 201
+    (folder / "restaurants.json").write_text("[]")
+
+    history = client.get("/orders", headers=headers).json()
+
+    assert history[0]["restaurant_name"] == "Cafe"
+
+
+def test_older_order_without_restaurant_name_keeps_its_restaurant_id(setup_checkout):
+    client, folder, headers, _, _, _, _, order_repo = setup_checkout
+    placed = client.post("/checkout", headers=headers)
+    assert placed.status_code == 201
+    orders = order_repo.get_all()
+    del orders[0]["restaurant_name"]
+    (folder / "orders.json").write_text(json.dumps(orders))
+
+    response = client.get("/orders", headers=headers)
+
+    assert response.status_code == 200
+    assert response.json()[0]["restaurant_name"] is None
+    assert response.json()[0]["restaurant_id"] == 1
+
+
 def test_unavailable_item_leaves_cart_unchanged(setup_checkout):
     client, folder, headers, carts, orders, menu_repo, _, order_repo = setup_checkout
     original = (folder / "carts.json").read_text()

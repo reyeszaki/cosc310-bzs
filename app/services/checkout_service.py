@@ -9,20 +9,26 @@ class CheckoutService:
         self.restaurants = restaurants
         self.orders = orders
 
-    def checkout(self, customer_id: int):
+    def checkout(self, customer_id: int, checkout_id: str | None = None):
         customer = self.users.require_active(customer_id)
         if customer.role != "customer":
             raise PermissionError("Only customers can checkout")
         with cart_lock:
             cart = self.carts.get_saved_cart(customer_id)
-            if cart is None or not cart["items"]:
-                raise ValueError("Cart is empty")
-            checkout_id = cart_checkout_id(cart)
+            current_id = cart_checkout_id(cart) if cart and cart["items"] else None
+            if checkout_id is None:
+                if current_id is None:
+                    raise ValueError("Cart is empty")
+                checkout_id = current_id
+
             order = self.orders.find_checkout_order(customer_id, checkout_id)
             if order is None:
+                if checkout_id != current_id:
+                    raise ValueError("Your cart changed. Review it before placing an order.")
                 order = self._place_order(customer, cart, checkout_id)
-            # A retry completes the clear for the same saved cart and order.
-            self.carts.clear_cart(customer_id)
+
+            if checkout_id == current_id:
+                self.carts.clear_cart(customer_id)
             return order
 
     def _place_order(self, customer, cart: dict, checkout_id: str):
@@ -67,6 +73,6 @@ class CheckoutService:
                 "line_total": line_cents / 100,
             })
         return self.orders.create_order(
-            customer.id, restaurant_id, customer.address.strip(),
+            customer.id, restaurant_id, restaurant["name"], customer.address.strip(),
             order_items, total_cents / 100, checkout_id,
         )
