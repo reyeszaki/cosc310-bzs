@@ -2,6 +2,13 @@ from datetime import datetime, timezone
 
 from app.schema.orders_schema import Order
 
+ORDER_TRANSITIONS = {
+    "Placed": {"Preparing", "Cancelled"},
+    "Preparing": {"Ready"},
+    "Ready": {"Out for Delivery"},
+    "Out for Delivery": {"Delivered"},
+}
+
 
 class OrderService:
     def __init__(self, repository):
@@ -40,3 +47,21 @@ class OrderService:
             if order["customer_id"] == customer_id:
                 orders.append(Order(**order))
         return orders
+    def transition_order(self, order_id: int, new_status: str) -> Order:
+        order = self.repository.get_by_id(order_id)
+        if order is None:
+            raise LookupError("Order not found")
+        return self._transition(Order(**order), new_status)
+
+    def cancel_order(self, customer_id: int, order_id: int) -> Order:
+        order = self.get_order(customer_id, order_id)
+        return self._transition(order, "Cancelled")
+
+    def _transition(self, order: Order, new_status: str) -> Order:
+        if new_status not in ORDER_TRANSITIONS.get(order.status, ()):
+            raise ValueError(f"Cannot change order from {order.status} to {new_status}")
+
+        saved_order = self.repository.update_status(
+            order.id, order.status, new_status
+        )
+        return Order(**saved_order)
