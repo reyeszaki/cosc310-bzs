@@ -1,6 +1,8 @@
 let customerToken = sessionStorage.getItem("customerToken") || "";
 let customer = null;
 let checkoutBusy = false;
+let cartCheckoutId = null;
+let pendingCheckoutId = null;
 
 // All customer requests use the same bearer token and error handling.
 async function customerRequest(path, method = "GET", data = null, authenticated = true) {
@@ -41,6 +43,8 @@ async function customerRequest(path, method = "GET", data = null, authenticated 
 function resetCustomer() {
   customerToken = "";
   customer = null;
+  cartCheckoutId = null;
+  pendingCheckoutId = null;
   sessionStorage.removeItem("customerToken");
   document.getElementById("signInForms").hidden = false;
   document.getElementById("customerAccount").hidden = true;
@@ -170,7 +174,8 @@ function showCustomerCart(cart) {
   }
   if (!cart.items.length) container.textContent = "Your cart is empty.";
   document.getElementById("cartTotal").textContent = "Backend total: $" + Number(cart.total).toFixed(2);
-  document.getElementById("checkoutButton").disabled = checkoutBusy || cart.items.length === 0;
+  cartCheckoutId = cart.checkout_id;
+  document.getElementById("checkoutButton").disabled = checkoutBusy || (!pendingCheckoutId && (cart.items.length === 0 || !cartCheckoutId));
 }
 
 async function loadCustomerCart() {
@@ -181,6 +186,7 @@ async function loadCustomerCart() {
     document.getElementById("customerCart").textContent = "Cart could not be loaded. You can clear it and add items again.";
     document.getElementById("cartTotal").textContent = "";
     document.getElementById("shoppingMessage").textContent = error.message;
+    document.getElementById("checkoutButton").disabled = checkoutBusy || !pendingCheckoutId;
   }
 }
 
@@ -224,7 +230,8 @@ function appendOrder(container, order) {
   const title = document.createElement("h3");
   title.textContent = "Order #" + order.id + " — " + order.status;
   const details = document.createElement("p");
-  details.textContent = "Restaurant #" + order.restaurant_id + " | " + new Date(order.created_at).toLocaleString() + " | Total: $" + Number(order.total).toFixed(2);
+  const restaurantName = order.restaurant_name || ("Restaurant #" + order.restaurant_id);
+  details.textContent = restaurantName + " | " + new Date(order.created_at).toLocaleString() + " | Total: $" + Number(order.total).toFixed(2);
   const address = document.createElement("p");
   address.textContent = "Delivery address: " + order.delivery_address;
   card.append(title, details, address);
@@ -250,34 +257,29 @@ async function loadCustomerOrders() {
 }
 
 async function checkoutCustomer() {
-  if (checkoutBusy) return;
+  if (checkoutBusy || !(pendingCheckoutId || cartCheckoutId)) return;
+  pendingCheckoutId = pendingCheckoutId || cartCheckoutId;
   checkoutBusy = true;
   document.getElementById("checkoutButton").disabled = true;
   document.getElementById("shoppingMessage").textContent = "Placing your order...";
-  let saved = false;
-  let uncertainFailure = false;
   try {
-    const order = await customerRequest("/checkout", "POST");
-    saved = true;
+    const order = await customerRequest("/checkout?checkout_id=" + encodeURIComponent(pendingCheckoutId), "POST");
+    pendingCheckoutId = null;
     const confirmation = document.getElementById("orderConfirmation");
     confirmation.replaceChildren();
     appendOrder(confirmation, order);
     document.getElementById("shoppingMessage").textContent = "Order placed successfully.";
     await loadCustomerOrders();
   } catch (error) {
-    uncertainFailure = !error.status || error.status >= 500;
-    document.getElementById("shoppingMessage").textContent = uncertainFailure
-      ? error.message + " Refresh your orders before retrying."
-      : error.message;
+    document.getElementById("shoppingMessage").textContent = error.message;
+    if (!error.status || error.status >= 500) {
+      await loadCustomerOrders();
+    } else {
+      pendingCheckoutId = null;
+    }
   } finally {
     checkoutBusy = false;
-    if (customerToken) {
-      await loadCustomerCart();
-      // Only lock retry after an uncertain network/5xx failure where the order may have saved.
-      if (!saved && uncertainFailure) {
-        document.getElementById("checkoutButton").disabled = true;
-      }
-    }
+    if (customerToken) await loadCustomerCart();
   }
 }
 
