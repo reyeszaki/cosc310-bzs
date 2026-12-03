@@ -124,6 +124,7 @@ Each member should record their own AI use. Work written by a student using AI o
 - **Validation:** All 58 pytest tests passed. Browser checks with temporary data covered signing in, editing the cart, placing an order, viewing orders and signing out. A full server restart was not tested.
 - **Limitations:** Owner/admin permissions and protection against repeated or simultaneous checkouts still need work.
 
+<<<<<<< HEAD
 
 ## M3 checkout recovery
 
@@ -145,10 +146,30 @@ Each member should record their own AI use. Work written by a student using AI o
 - **Validation:** Codex ran the focused checkout tests, the full pytest suite, and checked the name and ID fallback in the order card renderer.
 
 ## PR #102 review fixes
+=======
+## Restaurant and menu permissions
+
+- **Student(s):** Jean Zachary Reyes.
+- **Artifact:** Restaurant/menu permission checks, owner assignment, management controls and requests in the frontend, tests and documentation.
+- **Label:** AI-ASSISTED (development workflow)
+- **AI tool:** OpenAI Codex.
+- **Influence:** I asked Codex to connect the existing account roles to restaurant/menu management. It generated the draft changes, tests and documentation. My review and teammate review are still pending.
+- **Validation:** All 66 pytest tests passed locally, including 8 new access tests. Chrome checks with temporary data passed customer restrictions, owner edits and admin owner assignment. A full server restart was not tested.
+- **Limitations:** There is no public role-promotion endpoint or complete admin user-management dashboard. The demo account setup is now supplied by PR #100.
+
+
+## Management permissions reconciliation with main
+>>>>>>> 280c6c11f15f8f889ce9f1f264c83343ab21e5a3
 
 - **Student:** Jean Zachary Reyes.
 - **Label:** AI-ASSISTED.
 - **AI tool:** OpenAI Codex.
+<<<<<<< HEAD
 - **Influence:** Codex reviewed the checkout changes against main, corrected legacy cart IDs and validation timing, added locking around order reads, and drafted the regression tests and updated notes.
 - **Validation:** All 107 pytest tests passed, including 15 new regression cases. JavaScript checks covered empty-cart controls and keeping the original checkout ID for a retry. Data files were checked before and after testing and still match main. A full browser walkthrough and Windows testing were not run for these fixes.
 - **Review:** Jean and teammate review are pending. No Order Lifecycle implementation was added.
+=======
+- **Influence:** Codex helped reconcile PR #94 with main after PR #100, keep the existing demo seed setup, assign the demo restaurant, update the setup notes, and check management access.
+- **Validation:** All 90 pytest tests passed locally. Chrome checks with temporary data covered the shipped owner editing its restaurant and menu, customer and driver restrictions, admin ownership assignment, customer checkout, and session restoration after a page reload. JavaScript syntax and diff checks passed. Docker and a full server restart were not tested.
+- **Review:** Jean and teammate review are pending. The earlier validation counts above describe those earlier versions.
+>>>>>>> 280c6c11f15f8f889ce9f1f264c83343ab21e5a3
