@@ -5,7 +5,7 @@ from app.services.restaurant_service import RestaurantService
 
 
 class MenuService:
-    def __init__(self, repository: MenuRepository, restaurants: RestaurantRepository):
+    def __init__(self, repository: MenuRepository, restaurants: RestaurantRepository) -> None:
         self.repository = repository
         self.restaurants = restaurants
         self.restaurant_service = RestaurantService(restaurants)
@@ -16,15 +16,16 @@ class MenuService:
 
     def get_menu(self, restaurant_id: int, category: str | None = None) -> Menu:
         self.check_restaurant(restaurant_id)
-        raw_items = self.repository.get_by_restaurant(restaurant_id)
+        rows = self.repository.get_by_restaurant(restaurant_id)
+        items = []
 
-        if category is not None and category.strip():
-            normalized = category.strip().lower()
-            raw_items = [
-                item for item in raw_items if item["category"].strip().lower() == normalized
-            ]
-
-        items = [MenuItem(**item) for item in raw_items]
+        for row in rows:
+            item = MenuItem(**row)
+            # A blank category shows everything. Otherwise match the full category.
+            if category is None or category.strip() == "":
+                items.append(item)
+            elif item.category.casefold() == category.strip().casefold():
+                items.append(item)
 
         return Menu(restaurant_id=restaurant_id, items=items)
 

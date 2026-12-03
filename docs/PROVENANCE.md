@@ -132,4 +132,14 @@ Each member should record their own AI use. Work written by a student using AI o
 - **AI tool:** OpenAI Codex.
 - **Influence:** I asked Codex to connect the existing account roles to restaurant/menu management. It generated the draft changes, tests and documentation. My review and teammate review are still pending.
 - **Validation:** All 66 pytest tests passed locally, including 8 new access tests. Chrome checks with temporary data passed customer restrictions, owner edits and admin owner assignment. A full server restart was not tested.
-- **Limitations:** Trusted maintainers grant manager roles locally. There is no public role-promotion endpoint or complete admin user-management dashboard.
+- **Limitations:** There is no public role-promotion endpoint or complete admin user-management dashboard. The demo account setup is now supplied by PR #100.
+
+
+## Management permissions reconciliation with main
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex helped reconcile PR #94 with main after PR #100, keep the existing demo seed setup, assign the demo restaurant, update the setup notes, and check management access.
+- **Validation:** All 90 pytest tests passed locally. Chrome checks with temporary data covered the shipped owner editing its restaurant and menu, customer and driver restrictions, admin ownership assignment, customer checkout, and session restoration after a page reload. JavaScript syntax and diff checks passed. Docker and a full server restart were not tested.
+- **Review:** Jean and teammate review are pending. The earlier validation counts above describe those earlier versions.

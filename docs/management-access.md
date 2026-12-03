@@ -28,35 +28,24 @@ The API is `PUT /restaurants/{restaurant_id}/owner`:
 Only this endpoint can change ownership. Normal restaurant creation/update bodies
 cannot set owner_id. A customer's profile update cannot change their role either.
 
-## Set up a trusted manager account
+## Demo accounts
 
-Public registration still creates customers. There is no public role selector or
-role-promotion endpoint. For this local project, a trusted maintainer can promote an
-existing registered account using the repository from a Python shell in the project:
+Use the accounts from `scripts/seed_users.py` and the shipped `data/users.json`:
 
-```python
-from app.repository.users_repo import UserRepository
+- Owner: `owner@demo.ca`, password `demo1234` (user ID 2).
+- Admin: `admin@demo.ca`, password `demo1234` (user ID 4).
+- Customer: `customer@demo.ca`, password `demo1234`.
+- Driver: `driver@demo.ca`, password `demo1234`.
 
-repository = UserRepository()
-user = repository.get_by_email("your-registered-email@example.ca")
-```
+The owner can immediately edit Ichiraku Ramen (restaurant ID 1) and its menu.
+Bella Napoli is unassigned, so only the admin can manage it until an owner is
+assigned. Public registration still creates customers; there is no public role
+selector or promotion endpoint.
 
-Check that `user` is the intended account and is not None. Then run one of these:
-
-```python
-repository.update(user["id"], {"role": "admin"})
-```
-
-or:
-
-```python
-repository.update(user["id"], {"role": "owner"})
-```
-
-Sign out and sign in again to refresh the frontend. Do not grant roles to accounts
-you do not trust. No default manager passwords or manager accounts are added to the
-project data. This manual setup is for the local course project; a deployed system
-would need a controlled administration process.
+Run `python -m scripts.seed_users` from the project root to create missing demo
+accounts. Existing emails are left unchanged. If your local IDs differ from the
+shipped data, use the admin owner form to assign the intended account. Use these
+shared credentials only for the course demo.
 
 ## Responses and checks
 
@@ -72,7 +61,8 @@ accounts, ownership assignment, role/ownership injection and direct service call
 Existing restaurant/menu CRUD tests run as an admin; they still check their original
 success, validation and storage behavior.
 
-All 66 tests passed locally. Separate Chrome checks with temporary accounts passed
-customer restrictions, owner menu/restaurant edits, cross-owner restrictions and
-admin assignment. Owner assignment was also read back through a fresh repository.
-No full server restart was performed for this change.
+Run `python -m pytest tests/test_demo_management.py -q` to check the shipped demo
+accounts and initial ownership. Each case checks a specific behavior.
+
+The reconciliation checks use temporary copies of the shipped accounts and data,
+so testing does not change the demonstration records.
