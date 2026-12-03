@@ -143,3 +143,12 @@ Each member should record their own AI use. Work written by a student using AI o
 - **AI tool:** OpenAI Codex.
 - **Influence:** Codex drafted the implementation, tests, and documentation after Jean approved the task.
 - **Validation:** Codex ran the focused checkout tests, the full pytest suite, and checked the name and ID fallback in the order card renderer.
+
+## PR #102 review fixes
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex reviewed the checkout changes against main, corrected legacy cart IDs and validation timing, added locking around order reads, and drafted the regression tests and updated notes.
+- **Validation:** All 107 pytest tests passed, including 15 new regression cases. JavaScript checks covered empty-cart controls and keeping the original checkout ID for a retry. Data files were checked before and after testing and still match main. A full browser walkthrough and Windows testing were not run for these fixes.
+- **Review:** Jean and teammate review are pending. No Order Lifecycle implementation was added.

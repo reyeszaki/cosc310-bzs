@@ -1,79 +1,76 @@
-Checkout and orders - backend integration
+# Checkout and orders
 
-This adds checkout and order handling to our project. It uses the account authentication code and the cart service from PR #91.
+The customer page uses these authenticated endpoints:
 
-To register the routes in app/main.py:
-    from app.api.routers import orders_routers
-    app.include_router(orders_routers.router)
+- `POST /checkout?checkout_id=<cart version>` places an order or recovers a saved checkout. No request body is needed.
+- `GET /orders` returns the customer's orders.
+- `GET /orders/{order_id}` returns one of the customer's orders.
 
-This integration includes the cart price conversion in _cart_with_totals:
-    line_total = Decimal(str(item.price)) * quantity
+Checkout checks the active customer, delivery address, restaurant, quantities,
+and current menu availability and prices. It calculates the total on the backend,
+saves the order, then clears the cart. The order repository creates
+`data/orders.json` on the first successful save; do not replace existing orders
+with an empty file.
 
-The order repository creates data/orders.json when it first saves an order.
-Do not overwrite an existing orders file with an empty file.
+## Cart IDs and retries
 
-Endpoints:
-    POST /checkout?checkout_id=<cart version> (bearer token, no request body)
-    GET /orders
-    GET /orders/{order_id}
+Each cart has a saved checkout ID. Reading a cart again keeps that ID, including
+when the cart is empty. Successful item edits change the ID after validation.
+A rejected edit does not replace an existing valid ID. Clearing the cart starts
+a fresh empty cart with a new ID.
 
-## Restaurant names in order history
+Carts without an ID, or with the old shared `legacy` value, receive a unique ID
+on their first service read. That one-time update is saved so reloading the cart
+or restarting the server keeps the same ID.
 
-New orders store the restaurant name at checkout alongside its ID. The order
-confirmation and history show that saved name after a restaurant is renamed or
-removed. Older orders without a saved name display `Restaurant #<id>`.
+The customer page sends the displayed ID and keeps it for retries after a network
+or server error. If saving fails, the cart remains. If saving succeeds but clearing
+fails, a retry returns the saved order and finishes clearing that cart. Item edits
+on an already ordered cart return 409 until the customer retries or clears it.
+A retry for an older saved order does not clear a replacement cart. An outdated ID
+without a saved order returns 409 so the customer can review the current cart.
 
-## Checkout recovery
+Older callers can omit the ID to check out the current nonempty cart. An empty
+cart returns 409. A newly filled cart can place another order with the same items.
 
-Checkout validates the current cart and saves the order before clearing the cart.
-If the order save fails, the cart is kept. If the order saves but the cart clear
-fails, checkout returns a server error. Retrying with that cart returns the
-existing order and finishes clearing the cart. Item edits on a cart that already
-has an order return a conflict until the customer retries checkout or clears it.
+## Historical orders
 
-The cart response includes a checkout ID that changes whenever the cart is
-edited. The customer page sends the ID it displayed and keeps it for retries
-after an uncertain response. The API returns an existing order for that ID
-without clearing a replacement cart. If the cart changed before an order was
-saved, checkout returns a conflict and the customer can review the new cart.
-Older API callers can omit the ID to check out the current cart. Existing carts without an ID can still be checked out. Orders saved
-before checkout IDs were introduced cannot be matched to a leftover cart
-automatically.
+New orders save the restaurant name, item details, prices and delivery address.
+Later edits or restaurant removal do not rewrite those snapshots. Orders without
+a saved restaurant name display `Restaurant #<id>`.
 
-Cart writes and the checkout workflow share a lock in the API process. Use a
-single API process with this JSON storage. The cart and order files are separate,
-so they can temporarily disagree after a failed clear. Checkout without an ID returns a conflict if the cart is already empty. A newly filled cart can place a new order,
-even if it contains the same items.
+Orders with `checkout_id: "legacy"` remain available in history, but cannot safely
+identify a particular cart for recovery. They are not used for automatic retry
+matching. A retry that explicitly sends `legacy` returns 409; refresh the cart
+before placing a new order. Orders from before checkout IDs were introduced also
+cannot be matched automatically. Check history before retrying an old checkout.
 
-See the PR verification update below for the checks run on this integration.
+## Storage and lifecycle handoff
 
-AI provenance: We used OpenAI Codex to help develop the checkout and order features, including generating draft code.
+Cart edits and checkout share a lock within one API process. Order reads and writes
+use the same reentrant repository lock, so `create()` can call the protected
+`get_all()` without deadlocking. Writes still use a temporary file and replacement.
+These locks do not coordinate separate processes or separate repository instances.
+Use a single API process with this JSON storage.
 
-PR verification update: 54 local tests pass, including 8 in tests/test_checkout.py.
-These use isolated files and TestClient; they include persistence reloading,
-price changes, snapshots, ownership, validation and save/clear failures.
-No separate server restart or browser walkthrough was run. This feature depends
-on cart PR #91; integrate that first. The cart price conversion is included here.
+Cart and order files are not one transaction. Recovery handles a saved order with
+a failed cart clear, but cannot guarantee recovery from every disk failure. The
+browser's pending retry ID is held in memory and does not survive a page reload.
 
+Main and the open PRs checked during this review do not provide
+`OrderRepository.update(order_id, fields)`. That remains a dependency for the
+Order Lifecycle task. Its implementation should use the same repository lock and
+atomic replacement, preserving checkout IDs and historical fields. No lifecycle
+or status-transition behavior is added here.
 
-## Customer page walkthrough
+## Checks
 
-1. Start the app with `python -m uvicorn app.main:app --reload` and open `/`.
-2. Create a customer account, then sign in with that email and password.
-3. Save your profile and delivery address in Customer Account.
-4. Open an available restaurant and use Add to Cart beside an available item.
-5. Update quantities or remove items in Your Cart. The displayed total comes from the backend.
-6. Select Place Order. The page displays the saved order and reloads the cart and orders.
-7. Refresh the page to restore the session, or sign out to invalidate the token.
+Run `python -m pytest -q` for the complete suite. Checkout fixtures use temporary
+users, restaurants, menus, carts and orders. Regression tests cover ID preservation,
+legacy carts and orders, retry recovery, duplicate prevention, stale cart versions,
+historical snapshots, dependency isolation, and concurrent repository reads/writes.
 
-The token is stored in sessionStorage for this browser tab. Passwords are not stored.
-After a server restart, sign in again because server-side sessions are in memory.
-Order history is displayed newest first. Deactivation is available in Customer Account.
-Existing restaurant/menu management controls remain as before; their backend role
-permissions still need separate work. Hiding a frontend control is not authorization.
-
-Frontend verification: all 58 existing pytest tests pass. A headless Chrome check
-using temporary storage passed registration, invalid login, sign-in, address saving,
-cart additions and quantity updates, unavailable-item controls, mixed-restaurant
-rejection, checkout, order display, page refresh and logout, with no page errors.
-A full server restart was not tested for this change.
+Start the app with `python -m uvicorn app.main:app --reload`. Sign in, save an
+address, add an available item, and place an order. The confirmation and history
+show the saved order. Browser tokens are stored in sessionStorage; server sessions
+are in memory, so sign in again after restarting the server.

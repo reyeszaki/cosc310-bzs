@@ -175,7 +175,7 @@ function showCustomerCart(cart) {
   if (!cart.items.length) container.textContent = "Your cart is empty.";
   document.getElementById("cartTotal").textContent = "Backend total: $" + Number(cart.total).toFixed(2);
   cartCheckoutId = cart.checkout_id;
-  document.getElementById("checkoutButton").disabled = checkoutBusy || !(pendingCheckoutId || cartCheckoutId);
+  document.getElementById("checkoutButton").disabled = checkoutBusy || (!pendingCheckoutId && (cart.items.length === 0 || !cartCheckoutId));
 }
 
 async function loadCustomerCart() {
