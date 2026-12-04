@@ -1,6 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.dependencies import require_role, user_service
+from app.api.dependencies import (
+    get_restaurant_service,
+    require_role,
+    restaurant_repo as repo,
+    restaurant_service as service,
+    user_service,
+)
 from app.schema.users_schema import UserPublic
 from app.schema.restaurant_schema import AssignRestaurantOwner
 
