@@ -29,6 +29,16 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+def get_bearer_token(credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+) -> str:
+    if credentials is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+    return credentials.credentials
+
 
 def require_role(*roles: str):
     def checker(user: UserPublic = Depends(get_current_user)) -> UserPublic:
