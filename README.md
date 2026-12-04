@@ -89,7 +89,7 @@ Menu POST bodies require `name`, `description`, `price`, and `category`; `is_ava
 {"name":"Chef's Tea","description":"Hot green tea","price":3.25,"category":"drinks","is_available":true}
 ```
 
-Menu PUT sends all five editable fields: `name`, `description`, `price`, `category`, and `is_available`. To change the price, include the other current values too. Missing fields, nulls, unknown fields, and ID changes are rejected. Restaurant bodies currently ignore unknown fields.
+Menu PUT sends all five editable fields: `name`, `description`, `price`, `category`, and `is_available`. To change the price, include the other current values too. Missing fields, nulls, unknown fields, and ID changes are rejected. Restaurant bodies also reject unknown fields.
 
 Restaurant search matches a name substring; cuisine matches the full cuisine. Menu category matches the full category. Text filters ignore case and surrounding spaces; blank text means no filter. Restaurant filters combine with AND. Omit `is_open` for all statuses; use `true` or `false` to filter. Empty results return an empty array (inside `items` for menus). Unavailable menu items remain visible.
 
@@ -195,3 +195,36 @@ Authenticated customers can use POST `/checkout`, GET `/orders` and GET
 saves an order snapshot, then clears the cart. See `docs/checkout-api.md` for setup
 and limitations. The customer interface supports account creation/sign-in, profile
 and address updates, cart editing, checkout and saved orders.
+
+## Restaurant and menu permissions
+
+Sign in as an owner to manage your assigned restaurants, or as an admin to manage
+all restaurants and assign owners. Customers can browse and order but cannot edit
+restaurant/menu data. Public registration creates customer accounts only.
+See `docs/management-access.md` for local manager setup, API rules and test steps.
+
+### Demo accounts
+
+PR #100 provides these accounts in `data/users.json`. All four use `demo1234`:
+
+| Role | Email |
+| --- | --- |
+| Customer | `customer@demo.ca` |
+| Owner | `owner@demo.ca` |
+| Driver | `driver@demo.ca` |
+| Admin | `admin@demo.ca` |
+
+Sign in as `owner@demo.ca` to manage Ichiraku Ramen (restaurant 1), which is
+assigned to owner ID 2. The admin can manage every restaurant. Customers and drivers
+can browse but cannot change restaurants or menus.
+
+To create missing demo accounts, run this from the project root:
+
+```bash
+python -m scripts.seed_users
+```
+
+This runs `scripts/seed_users.py`, skips existing emails, and does not reset their
+passwords or roles. The shipped data assigns the owner ID 2; if you use different
+user data, an admin can assign the correct owner through the UI. These accounts
+are for the course demo only.
