@@ -178,3 +178,12 @@ Each member should record their own AI use. Work written by a student using AI o
 - **AI tool:** OpenAI Codex.
 - **Influence:** Codex combined the management-control and checkout-state reset changes and retained both sets of provenance notes after PR #94 merged. Main's password-change work was kept unchanged.
 - **Validation:** All 130 tests passed. Chrome checks with temporary data covered owner edits, customer/driver restrictions, admin assignment, customer checkout, logout, and session restoration. Checkout retry JavaScript checks passed. Docker still starts one Uvicorn worker.
+
+## M3 delivery management
+
+- **Student:** Shawn James Goh.
+- **Label:** AI-ASSISTED.
+- **AI tool:** Gemini.
+- **Influence:** Gemini drafted the delivery Pydantic schemas (pp/schema/delivery_schema.py), thread-safe JSON repository (pp/repository/delivery_repo.py), service-layer state machine and order status synchronization (pp/services/delivery_service.py), FastAPI router endpoints (pp/api/routers/delivery_routers.py), and user-story-aligned pytest suite (	ests/test_delivery.py). Shawn integrated the router into pp/main.py and executed local verification against the repository.
+- **Validation:** All 22 delivery tests in 	ests/test_delivery.py and the full pytest suite passed locally, covering US-24 through US-28, NFR-2 role/ownership scoping, concurrent delivery creation, atomic JSON persistence, and strict schema validation.
+- **Review:** Shawn reviewed the generated modules, wiring, and test results before opening the Delivery Management PR; teammate review is pending.
