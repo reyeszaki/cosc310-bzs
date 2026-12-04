@@ -1,6 +1,6 @@
-from concurrent.futures import ThreadPoolExecutor
+﻿from concurrent.futures import ThreadPoolExecutor
 import json
-from threading import Barrier
+from threading import Barrier, Event
 
 import pytest
 from fastapi.testclient import TestClient
@@ -276,7 +276,22 @@ def test_us26_assigning_inactive_driver_is_rejected(delivery_env):
         json={"driver_id": 3},
         headers=owner_headers,
     )
-    assert resp.status_code in (401, 403, 409)
+    assert resp.status_code == 409
+
+
+def test_us26_assigning_nonexistent_driver_returns_404(delivery_env):
+    client, _, _, _, _ = delivery_env
+    owner_headers = _auth_header(client, "owner1@test.ca")
+
+    created = client.post("/deliveries", json={"order_id": 10}, headers=owner_headers)
+    delivery_id = created.json()["id"]
+
+    resp = client.patch(
+        f"/deliveries/{delivery_id}/assign",
+        json={"driver_id": 9999},
+        headers=owner_headers,
+    )
+    assert resp.status_code == 404
 
 
 def test_us26_cannot_reassign_delivered_order(delivery_env):
@@ -296,6 +311,30 @@ def test_us26_cannot_reassign_delivered_order(delivery_env):
         headers=owner_headers,
     )
     assert reassign.status_code == 409
+
+
+def test_us26_cannot_reassign_delivery_out_for_delivery(delivery_env):
+    client, deliveries_repo, _, _, _ = delivery_env
+    owner_headers = _auth_header(client, "owner1@test.ca")
+    driver1_headers = _auth_header(client, "driver1@test.ca")
+
+    created = client.post("/deliveries", json={"order_id": 10}, headers=owner_headers)
+    delivery_id = created.json()["id"]
+    client.patch(f"/deliveries/{delivery_id}/assign", json={"driver_id": 3}, headers=owner_headers)
+    client.patch(
+        f"/deliveries/{delivery_id}/status",
+        json={"status": "Out for Delivery"},
+        headers=driver1_headers,
+    )
+
+    reassign = client.patch(
+        f"/deliveries/{delivery_id}/assign",
+        json={"driver_id": 6},
+        headers=owner_headers,
+    )
+    assert reassign.status_code == 409
+    assert deliveries_repo.get_by_id(delivery_id)["driver_id"] == 3
+    assert deliveries_repo.get_by_id(delivery_id)["status"] == "Out for Delivery"
 
 
 # ---------------------------------------------------------------------------
@@ -389,7 +428,7 @@ def test_us28_unassigned_driver_cannot_mark_delivery_delivered(delivery_env):
         headers=driver2_headers,
     )
     assert resp.status_code == 403
-    assert orders_repo.get_by_id(10)["status"] == "Ready"
+    assert orders_repo.get_by_id(10)["status"] == "Out for Delivery"
 
 
 def test_us28_assigned_driver_marks_delivered_and_updates_order_status(delivery_env):
@@ -410,6 +449,35 @@ def test_us28_assigned_driver_marks_delivered_and_updates_order_status(delivery_
     assert resp.status_code == 200
     assert resp.json()["status"] == "Delivered"
     assert orders_repo.get_by_id(10)["status"] == "Delivered"
+
+
+def test_us28_duplicate_delivered_request_after_completion_returns_409(delivery_env):
+    client, _, orders_repo, _, _ = delivery_env
+    owner_headers = _auth_header(client, "owner1@test.ca")
+    driver1_headers = _auth_header(client, "driver1@test.ca")
+
+    created = client.post("/deliveries", json={"order_id": 10}, headers=owner_headers)
+    delivery_id = created.json()["id"]
+    client.patch(f"/deliveries/{delivery_id}/assign", json={"driver_id": 3}, headers=owner_headers)
+    client.patch(
+        f"/deliveries/{delivery_id}/status",
+        json={"status": "Out for Delivery"},
+        headers=driver1_headers,
+    )
+    delivered = client.patch(
+        f"/deliveries/{delivery_id}/status",
+        json={"status": "Delivered"},
+        headers=driver1_headers,
+    )
+    assert delivered.status_code == 200
+    assert orders_repo.get_by_id(10)["status"] == "Delivered"
+
+    repeat_delivered = client.patch(
+        f"/deliveries/{delivery_id}/status",
+        json={"status": "Delivered"},
+        headers=driver1_headers,
+    )
+    assert repeat_delivered.status_code == 409
 
 
 def test_us28_cannot_create_second_delivery_after_order_is_delivered(delivery_env):
@@ -489,7 +557,7 @@ def test_nfr2_read_scoping_across_customer_driver_owner_and_admin(delivery_env):
 
 
 # ---------------------------------------------------------------------------
-# Concurrency, persistence & schema validation
+# Concurrency, persistence, recovery & schema validation
 # ---------------------------------------------------------------------------
 
 def test_concurrent_delivery_creation_for_same_order_creates_only_one(delivery_env):
@@ -508,6 +576,139 @@ def test_concurrent_delivery_creation_for_same_order_creates_only_one(delivery_e
 
     assert statuses == [201, 409]
     assert len(deliveries_repo.get_all()) == 1
+
+
+def test_overlapping_duplicate_check_and_create_rejects_second_delivery(delivery_env, monkeypatch):
+    client, deliveries_repo, _, _, _ = delivery_env
+    owner_headers = _auth_header(client, "owner1@test.ca")
+    entered_check = Event()
+    release_check = Event()
+    original_get_active = deliveries_repo.get_active_by_order_id
+    calls = {"count": 0}
+
+    def slow_active_check(order_id):
+        calls["count"] += 1
+        if calls["count"] == 1:
+            entered_check.set()
+            assert release_check.wait(timeout=5)
+        return original_get_active(order_id)
+
+    monkeypatch.setattr(deliveries_repo, "get_active_by_order_id", slow_active_check)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f1 = pool.submit(client.post, "/deliveries", json={"order_id": 10}, headers=owner_headers)
+        assert entered_check.wait(timeout=5)
+        f2 = pool.submit(client.post, "/deliveries", json={"order_id": 10}, headers=owner_headers)
+        release_check.set()
+        statuses = sorted([f1.result().status_code, f2.result().status_code])
+
+    assert statuses == [201, 409]
+    assert len(deliveries_repo.get_all()) == 1
+
+
+def test_failed_order_save_on_out_for_delivery_can_be_retried(delivery_env, monkeypatch):
+    client, deliveries_repo, orders_repo, _, service = delivery_env
+    owner_headers = _auth_header(client, "owner1@test.ca")
+    driver1_headers = _auth_header(client, "driver1@test.ca")
+
+    created = client.post("/deliveries", json={"order_id": 10}, headers=owner_headers)
+    delivery_id = created.json()["id"]
+    client.patch(f"/deliveries/{delivery_id}/assign", json={"driver_id": 3}, headers=owner_headers)
+
+    original_set_order_status = service._set_order_status
+    fail_once = {"should_fail": True}
+
+    def flaky_order_status(order_id: int, new_status: str) -> None:
+        if new_status == "Out for Delivery" and fail_once["should_fail"]:
+            fail_once["should_fail"] = False
+            raise OSError("Simulated order write failure on dispatch")
+        original_set_order_status(order_id, new_status)
+
+    monkeypatch.setattr(service, "_set_order_status", flaky_order_status)
+
+    with pytest.raises(OSError, match="Simulated order write failure on dispatch"):
+        client.patch(
+            f"/deliveries/{delivery_id}/status",
+            json={"status": "Out for Delivery"},
+            headers=driver1_headers,
+        )
+
+    assert deliveries_repo.get_by_id(delivery_id)["status"] == "Out for Delivery"
+    assert orders_repo.get_by_id(10)["status"] == "Ready"
+
+    retry = client.patch(
+        f"/deliveries/{delivery_id}/status",
+        json={"status": "Out for Delivery"},
+        headers=driver1_headers,
+    )
+    assert retry.status_code == 200
+    assert retry.json()["status"] == "Out for Delivery"
+    assert orders_repo.get_by_id(10)["status"] == "Out for Delivery"
+
+
+def test_failed_order_save_on_delivery_completion_can_be_retried(delivery_env, monkeypatch):
+    client, deliveries_repo, orders_repo, _, service = delivery_env
+    owner_headers = _auth_header(client, "owner1@test.ca")
+    driver1_headers = _auth_header(client, "driver1@test.ca")
+
+    created = client.post("/deliveries", json={"order_id": 10}, headers=owner_headers)
+    delivery_id = created.json()["id"]
+    client.patch(f"/deliveries/{delivery_id}/assign", json={"driver_id": 3}, headers=owner_headers)
+    client.patch(
+        f"/deliveries/{delivery_id}/status",
+        json={"status": "Out for Delivery"},
+        headers=driver1_headers,
+    )
+
+    original_set_order_status = service._set_order_status
+    fail_once = {"should_fail": True}
+
+    def flaky_order_status(order_id: int, new_status: str) -> None:
+        if new_status == "Delivered" and fail_once["should_fail"]:
+            fail_once["should_fail"] = False
+            raise OSError("Simulated order write failure")
+        original_set_order_status(order_id, new_status)
+
+    monkeypatch.setattr(service, "_set_order_status", flaky_order_status)
+
+    with pytest.raises(OSError, match="Simulated order write failure"):
+        client.patch(
+            f"/deliveries/{delivery_id}/status",
+            json={"status": "Delivered"},
+            headers=driver1_headers,
+        )
+
+    assert deliveries_repo.get_by_id(delivery_id)["status"] == "Delivered"
+    assert orders_repo.get_by_id(10)["status"] == "Out for Delivery"
+
+    retry = client.patch(
+        f"/deliveries/{delivery_id}/status",
+        json={"status": "Delivered"},
+        headers=driver1_headers,
+    )
+    assert retry.status_code == 200
+    assert retry.json()["status"] == "Delivered"
+    assert orders_repo.get_by_id(10)["status"] == "Delivered"
+
+
+def test_status_update_rejected_when_linked_order_is_cancelled(delivery_env):
+    client, _, orders_repo, _, _ = delivery_env
+    owner_headers = _auth_header(client, "owner1@test.ca")
+    driver1_headers = _auth_header(client, "driver1@test.ca")
+
+    created = client.post("/deliveries", json={"order_id": 10}, headers=owner_headers)
+    delivery_id = created.json()["id"]
+    client.patch(f"/deliveries/{delivery_id}/assign", json={"driver_id": 3}, headers=owner_headers)
+
+    orders_repo.update_status(10, "Cancelled")
+
+    resp = client.patch(
+        f"/deliveries/{delivery_id}/status",
+        json={"status": "Out for Delivery"},
+        headers=driver1_headers,
+    )
+    assert resp.status_code == 409
+    assert orders_repo.get_by_id(10)["status"] == "Cancelled"
 
 
 def test_persistence_across_fresh_repositories_leaves_no_tmp_files(delivery_env):
@@ -561,3 +762,22 @@ def test_strict_schema_rejects_extra_fields_and_invalid_ids(delivery_env):
         headers=driver1_headers,
     )
     assert bad_status.status_code == 422
+
+
+def test_dispatch_updates_order_status_to_out_for_delivery(delivery_env):
+    client, _, orders_repo, _, _ = delivery_env
+    owner_headers = _auth_header(client, "owner1@test.ca")
+    driver1_headers = _auth_header(client, "driver1@test.ca")
+
+    created = client.post("/deliveries", json={"order_id": 10}, headers=owner_headers)
+    delivery_id = created.json()["id"]
+    client.patch(f"/deliveries/{delivery_id}/assign", json={"driver_id": 3}, headers=owner_headers)
+
+    resp = client.patch(
+        f"/deliveries/{delivery_id}/status",
+        json={"status": "Out for Delivery"},
+        headers=driver1_headers,
+    )
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "Out for Delivery"
+    assert orders_repo.get_by_id(10)["status"] == "Out for Delivery"

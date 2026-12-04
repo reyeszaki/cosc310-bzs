@@ -1,8 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, Path, status
 
-from app.api.dependencies import get_order_service, require_role, user_service
+from app.api.dependencies import (
+    get_order_service,
+    get_restaurant_service,
+    require_role,
+    user_service,
+)
 from app.repository.delivery_repo import DeliveryRepository
-from app.repository.restaurant_repo import RestaurantRepository
 from app.schema.delivery_schema import (
     AssignDriverRequest,
     CreateDeliveryRequest,
@@ -12,7 +16,6 @@ from app.schema.delivery_schema import (
 from app.schema.users_schema import UserPublic
 from app.services.delivery_service import DeliveryService
 from app.services.orders_service import OrderService
-from app.services.restaurant_service import RestaurantService
 
 router = APIRouter(prefix="/deliveries", tags=["deliveries"])
 
@@ -21,15 +24,21 @@ delivery_service = DeliveryService(
     delivery_repo,
     get_order_service(),
     user_service,
-    RestaurantService(RestaurantRepository()),
+    get_restaurant_service(),
 )
 
 
 def get_delivery_service(
     orders: OrderService = Depends(get_order_service),
 ) -> DeliveryService:
-    delivery_service.orders_service = orders
-    return delivery_service
+    if delivery_service.orders_service is orders:
+        return delivery_service
+    return DeliveryService(
+        delivery_service.repository,
+        orders,
+        delivery_service.user_service,
+        delivery_service.restaurant_service,
+    )
 
 
 @router.get("", response_model=list[Delivery])
