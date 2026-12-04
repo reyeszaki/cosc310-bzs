@@ -143,3 +143,38 @@ Each member should record their own AI use. Work written by a student using AI o
 - **Influence:** Codex helped reconcile PR #94 with main after PR #100, keep the existing demo seed setup, assign the demo restaurant, update the setup notes, and check management access.
 - **Validation:** All 90 pytest tests passed locally. Chrome checks with temporary data covered the shipped owner editing its restaurant and menu, customer and driver restrictions, admin ownership assignment, customer checkout, and session restoration after a page reload. JavaScript syntax and diff checks passed. Docker and a full server restart were not tested.
 - **Review:** Jean and teammate review are pending. The earlier validation counts above describe those earlier versions.
+
+## M3 checkout recovery
+
+- **Student:** Jean Zachary Reyes. Related story: [#60](https://github.com/reyeszaki/cosc310-bzs/issues/60).
+- **Artifact:** Checkout retry recovery, cart and order write coordination, customer retry handling, regression tests, and checkout documentation.
+- **Label:** AI-ASSISTED
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex drafted the checkout changes, tests, and documentation. During final review, Codex reproduced a stale retry against a replacement cart. Jean approved sending the displayed cart ID with checkout, and Codex implemented and tested that change.
+- **Validation:** Codex ran the focused checkout and cart tests, the complete pytest suite, and a JavaScript syntax check. The pytest tests use temporary checkout data.
+
+
+## M3 restaurant names in order history
+
+- **Student:** Jean Zachary Reyes. Related story: [#71](https://github.com/reyeszaki/cosc310-bzs/issues/71).
+- **Artifact:** Restaurant name snapshot at checkout, order history display, and regression tests for renamed and removed restaurants and older orders.
+- **Label:** AI-ASSISTED
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex drafted the implementation, tests, and documentation after Jean approved the task.
+- **Validation:** Codex ran the focused checkout tests, the full pytest suite, and checked the name and ID fallback in the order card renderer.
+
+## PR #102 review fixes
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex reviewed the checkout changes against main, corrected legacy cart IDs and validation timing, added locking around order reads, and drafted the regression tests and updated notes.
+- **Validation:** All 107 pytest tests passed, including 15 new regression cases. JavaScript checks covered empty-cart controls and keeping the original checkout ID for a retry. Data files were checked before and after testing and still match main. A full browser walkthrough and Windows testing were not run for these fixes.
+- **Review:** Jean and teammate review are pending. No Order Lifecycle implementation was added.
+
+## PR #102 main conflict resolution
+
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex combined the management-control and checkout-state reset changes and retained both sets of provenance notes after PR #94 merged. Main's password-change work was kept unchanged.
+- **Validation:** All 130 tests passed. Chrome checks with temporary data covered owner edits, customer/driver restrictions, admin assignment, customer checkout, logout, and session restoration. Checkout retry JavaScript checks passed. Docker still starts one Uvicorn worker.

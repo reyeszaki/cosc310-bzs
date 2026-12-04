@@ -33,6 +33,7 @@ class CartItem(BaseModel):
 class Cart(BaseModel):
     customer_id: PositiveID
     restaurant_id: PositiveID | None
+    checkout_id: str | None = None
     items: list[CartItem]
     subtotal: Decimal
     total: Decimal
