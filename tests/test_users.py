@@ -68,12 +68,18 @@ def test_change_password_requires_current_password():
     token= register_and_login()
     headers ={"Authorization": f"Bearer {token}"}
     wrong=client.post("/users/me/password", json={"current_password": "nope12345", "new_password": "newpass123"}, headers=headers)
+    assert wrong.status_code==403
+    same=client.post("/users/me/password", json={"current_password": "secret123", "new_password": "secret123"}, headers=headers)
+    assert same.status_code==400
     ok=client.post("/users/me/password", json={"current_password": "secret123", "new_password": "newpass123"}, headers=headers)
+    assert ok.status_code==204
     old_login=client.post("/auth/login", json={"email": NEW_USER["email"], "password": "secret123"})
     new_login = client.post("/auth/login", json={"email": NEW_USER["email"], "password": "newpass123"})
-    assert wrong.status_code==403
-    assert ok.status_code==204
-    assert old_login.status_code==401 and new_login.status_code==200
+    assert old_login.status_code==401 
+    assert new_login.status_code==200
+    
+    
+    
 
 #checks other loggd-in devices are signed out afer a password change
 def test_change_password_signs_out_other_sessions():
