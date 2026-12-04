@@ -7,7 +7,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path
 
-from app.api.dependencies import require_role, user_service
+from app.api.dependencies import get_order_service, require_role, user_service
 from app.repository.cart_repo import CartRepository
 from app.repository.menu_repo import MenuRepository
 from app.repository.restaurant_repo import RestaurantRepository
@@ -27,6 +27,7 @@ cart_service = CartService(
     MenuService(MenuRepository(), restaurants),
     user_service.require_active,
     restaurants,
+    lambda customer_id, checkout_id: get_order_service().find_checkout_order(customer_id, checkout_id),
 )
 
 
@@ -74,6 +75,8 @@ def update_quantity(
         return service.update_quantity(customer_id, menu_item_id, request)
     except LookupError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
 
 
 @router.delete("/items/{menu_item_id}", response_model=Cart)
@@ -84,6 +87,8 @@ def remove_item(
         return service.remove_item(customer_id, menu_item_id)
     except LookupError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
 
 
 @router.delete("/items", response_model=Cart)

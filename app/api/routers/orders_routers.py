@@ -1,19 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException, Path
 
-from app.api.dependencies import require_role, user_service
+from app.api.dependencies import get_order_service, require_role, user_service
 from app.api.routers.cart_routers import get_cart_service
-from app.repository.orders_repo import OrderRepository
 from app.schema.orders_schema import Order
 from app.schema.users_schema import UserPublic
 from app.services.checkout_service import CheckoutService
 from app.services.orders_service import OrderService
 
 router = APIRouter(tags=["orders"])
-order_service = OrderService(OrderRepository())
-
-
-def get_order_service() -> OrderService:
-    return order_service
 
 
 def get_checkout_service(
@@ -29,25 +23,27 @@ def get_checkout_service(
 @router.post(
     "/checkout", response_model=Order, status_code=201,
     summary="Checkout your cart",
-    description="Validate the cart, save an order, then clear the cart.",
+    description="Validate and save the cart as an order, or finish clearing a cart for its saved order.",
 )
 def checkout(
     user: UserPublic = Depends(require_role("customer")),
     service=Depends(get_checkout_service),
+    checkout_id: str | None = None,
 ) -> Order:
     try:
-        return service.checkout(user.id)
+        return service.checkout(user.id, checkout_id)
     except LookupError as error:
         raise HTTPException(status_code=404, detail=str(error))
-    except PermissionError as error:
-        raise HTTPException(status_code=403, detail=str(error))
     except ValueError as error:
         raise HTTPException(status_code=409, detail=str(error))
-    except OSError:
+    except OSError as error:
+        # Application permission errors have no filesystem error number.
+        if isinstance(error, PermissionError) and error.errno is None:
+            raise HTTPException(status_code=403, detail=str(error)) from error
         raise HTTPException(
             status_code=500,
-            detail="Could not finish saving checkout. Check your orders before retrying.",
-        )
+            detail="Could not finish checkout. Check your orders or retry checkout.",
+        ) from error
 
 
 @router.get("/orders", response_model=list[Order], summary="View your orders")

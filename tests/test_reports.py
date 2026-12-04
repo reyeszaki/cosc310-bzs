@@ -288,7 +288,7 @@ def test_revenue_reflects_an_order_after_delivery(setup_checkout):
     response = client.get('/reports/revenue-by-restaurant', headers=headers)
     assert response.status_code == 200
     assert response.json() == [{
-        'restaurant_id': 1, 'restaurant_name': None, 'revenue': placed.json()['total'],
+        'restaurant_id': 1, 'restaurant_name': placed.json()['restaurant_name'], 'revenue': placed.json()['total'],
     }]
 
 
