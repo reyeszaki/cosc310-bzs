@@ -143,3 +143,32 @@ Each member should record their own AI use. Work written by a student using AI o
 - **Influence:** Codex helped reconcile PR #94 with main after PR #100, keep the existing demo seed setup, assign the demo restaurant, update the setup notes, and check management access.
 - **Validation:** All 90 pytest tests passed locally. Chrome checks with temporary data covered the shipped owner editing its restaurant and menu, customer and driver restrictions, admin ownership assignment, customer checkout, and session restoration after a page reload. JavaScript syntax and diff checks passed. Docker and a full server restart were not tested.
 - **Review:** Jean and teammate review are pending. The earlier validation counts above describe those earlier versions.
+
+## M3 reporting: order counts
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex drafted the order-count service, response model, admin endpoint, frontend controls, tests and reporting notes. The implementation reuses the existing order repository and authentication dependencies.
+- **Validation:** All 16 reporting tests and all 109 tests in the complete suite passed. Chrome checks with temporary data covered admin access, displayed counts, empty results, request errors, session restoration, logout and customer rejection. JavaScript syntax and diff checks passed. Committed data was unchanged. Docker images were inspected but not built for this step.
+- **Review:** Jean reviewed the order-count report and approved continuing to revenue. Teammate review is pending; later reports have their own review steps.
+
+
+## M3 reporting: restaurant revenue
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** After Jean reviewed the order-count report, Codex drafted the revenue calculation, response model, admin endpoint, frontend display and separate regression tests. Revenue uses saved totals from delivered orders and does not query current menu prices.
+- **Validation:** The reporting suite has 38 passing cases, including 22 revenue cases. All 131 tests in the complete suite passed. Chrome checks with temporary data covered delivered-only revenue, currency formatting, missing-name fallback, empty results, request errors, logout clearing and customer rejection. Committed data remained unchanged. Docker images were not built in this step.
+- **Review:** Jean reviewed the revenue step and approved continuing to item popularity. Teammate review is pending.
+
+
+## M3 reporting: most-ordered items
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** After Jean approved continuing, Codex drafted the item-popularity report, response model, admin endpoint, frontend display and separate regression tests. The report uses delivered item quantities and saved names, with ties ordered by restaurant and item IDs.
+- **Validation:** All 61 reporting cases passed, including 23 new popularity cases, and all 154 tests passed in the complete suite. Chrome checks with temporary data covered all three reports, quantities, sorting, ties, historical labels, empty/error results, access controls, session restoration and logout clearing. JavaScript syntax and diff checks passed. Data files were unchanged. Docker was unavailable, so no image build was run.
+- **Review:** Jean approved committing and opening the reporting PR. Teammate review is pending.

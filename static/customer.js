@@ -323,6 +323,7 @@ function refreshManagementControls() {
   document.getElementById("menuManagement").hidden = !canManageRestaurant(currentRestaurant);
   document.getElementById("assignOwnerForm").hidden = !(isAdmin && currentRestaurant);
   if (!canManageRestaurant(currentRestaurant)) toggleEditRestaurantBox(false);
+  refreshReportControls();
 }
 
 async function showManagementError(response) {
