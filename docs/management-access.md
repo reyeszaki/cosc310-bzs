@@ -14,6 +14,13 @@ based on the signed-in role and restaurant owner_id. The backend checks access t
 so calling the API directly cannot bypass these rules. The service also checks
 permissions before saving changes.
 
+## Incoming orders
+
+Opening a restaurant shows its incoming orders to its assigned owner or an admin.
+The API is `GET /restaurants/{restaurant_id}/orders`. It reuses the restaurant
+ownership check; customers and drivers cannot access this queue. Changing an order's
+status is separate work in the order-lifecycle PR.
+
 ## Assign an owner
 
 Sign in as an admin and open a restaurant. Enter an existing active owner account's

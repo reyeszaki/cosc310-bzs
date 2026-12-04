@@ -1,11 +1,21 @@
 from datetime import datetime, timezone
 
 from app.schema.orders_schema import Order
+from app.services.restaurant_service import RestaurantService
 
 
 class OrderService:
     def __init__(self, repository):
         self.repository = repository
+
+    def get_restaurant_orders(
+        self, restaurant_id: int, user, restaurants: RestaurantService,
+    ) -> list[Order]:
+        restaurants.check_management_access(restaurant_id, user)
+        return [
+            Order(**order) for order in self.repository.get_all()
+            if order["restaurant_id"] == restaurant_id
+        ]
 
     def create_order(
         self, customer_id: int, restaurant_id: int, restaurant_name: str,

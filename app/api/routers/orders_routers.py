@@ -7,7 +7,10 @@ from app.schema.users_schema import UserPublic
 from app.services.checkout_service import CheckoutService
 from app.services.orders_service import OrderService
 
-router = APIRouter(tags=["orders"])
+router = APIRouter(tags=["orders"], responses={
+    401: {"description": "Missing or invalid token, or inactive account"},
+    403: {"description": "Customer access required"},
+})
 
 
 def get_checkout_service(

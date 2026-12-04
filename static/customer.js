@@ -315,6 +315,11 @@ function canManageRestaurant(restaurant) {
 }
 
 function refreshManagementControls() {
+  document.getElementById("restaurantOrdersSection").hidden = !canManageRestaurant(currentRestaurant);
+  if (!canManageRestaurant(currentRestaurant)) {
+    closeEditMenuItem();
+    document.getElementById("restaurantOrders").replaceChildren();
+  }
   const isAdmin = customer && customer.role === "admin";
   const isManager = customer && (customer.role === "owner" || isAdmin);
   document.getElementById("createRestaurantSection").hidden = !isManager;
@@ -328,6 +333,7 @@ function refreshManagementControls() {
 }
 
 async function showManagementError(response) {
+  if (response.status === 401) resetCustomer();
   let detail = null;
   try {
     const error = await response.json();
@@ -337,6 +343,24 @@ async function showManagementError(response) {
   }
   document.getElementById("managementMessage").textContent =
     typeof detail === "string" ? detail : `Request failed (${response.status}).`;
+}
+
+async function loadRestaurantOrders() {
+  const container = document.getElementById("restaurantOrders");
+  container.replaceChildren();
+  if (!canManageRestaurant(currentRestaurant)) return;
+  const restaurantId = currentRestaurant.id;
+  const token = customerToken;
+  try {
+    const orders = await customerRequest("/restaurants/" + restaurantId + "/orders");
+    if (token !== customerToken || !canManageRestaurant(currentRestaurant) || currentRestaurant.id !== restaurantId) return;
+    for (const order of orders) appendOrder(container, order);
+    if (!orders.length) container.textContent = "No orders yet.";
+  } catch (error) {
+    if (token === customerToken && currentRestaurant && currentRestaurant.id === restaurantId) {
+      container.textContent = error.message;
+    }
+  }
 }
 
 async function assignRestaurantOwner(event) {

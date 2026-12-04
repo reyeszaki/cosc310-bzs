@@ -1,6 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.dependencies import require_role, user_service
+from app.api.dependencies import get_order_service, require_role, user_service
+from app.schema.orders_schema import Order
+from app.services.orders_service import OrderService
 from app.schema.users_schema import UserPublic
 from app.schema.restaurant_schema import AssignRestaurantOwner
 
@@ -32,6 +34,26 @@ def get_restaurant(restaurant_id: int) -> Restaurant:
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc),
         )
+
+@router.get(
+    "/{restaurant_id}/orders", response_model=list[Order],
+    summary="View incoming orders for a restaurant",
+    description="Owners can read orders for their assigned restaurants. Admins can read orders for any restaurant.",
+    responses={401: {"description": "Sign-in required"},
+               403: {"description": "Restaurant management access denied"},
+               404: {"description": "Restaurant not found"}},
+)
+def get_restaurant_orders(
+    restaurant_id: int,
+    user: UserPublic = Depends(require_role("owner", "admin")),
+    orders: OrderService = Depends(get_order_service),
+) -> list[Order]:
+    try:
+        return orders.get_restaurant_orders(restaurant_id, user, service)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 @router.post("", response_model=Restaurant, response_model_exclude_none=True, status_code=status.HTTP_201_CREATED, responses={401: {"description": "Sign-in required"},
     403: {"description": "Management access denied"},
