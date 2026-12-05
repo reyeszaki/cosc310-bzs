@@ -53,7 +53,7 @@ def logout(
 @router.get(
     "/users/me",
     response_model=UserPublic,
-    summary="Get the signed-in customer's profile",
+    summary="Get the signed-in user's profile",
     responses={401: {"description": "Not authenticated"}},
 )
 def get_me(user: UserPublic = Depends(get_current_user)) -> UserPublic:
@@ -63,7 +63,7 @@ def get_me(user: UserPublic = Depends(get_current_user)) -> UserPublic:
 @router.put(
     "/users/me",
     response_model=UserPublic,
-    summary="Update the signed-in customer's details or delivery address",
+    summary="Update the signed-in user's details or delivery address",
     responses={
         401: {"description": "Not authenticated"},
         409: {"description": "Email already registered"},
@@ -81,7 +81,7 @@ def update_me(request: UpdateUser, user: UserPublic = Depends(get_current_user))
 @router.post(
     "/users/me/deactivate",
     response_model=UserPublic,
-    summary="Deactivate the signed-in customer's account",
+    summary="Deactivate the signed-in user's account",
     responses={401: {"description": "Not authenticated"}},
 )
 def deactivate_me(user: UserPublic = Depends(get_current_user)) -> UserPublic:

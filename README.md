@@ -203,6 +203,11 @@ all restaurants and assign owners. Customers can browse and order but cannot edi
 restaurant/menu data. Public registration creates customer accounts only.
 See `docs/management-access.md` for local manager setup, API rules and test steps.
 
+Owners and admins can also view incoming orders when opening a restaurant they
+manage. Customer order history stays private to the signed-in customer. See
+[the M3 access audit](docs/authorization.md) for the permission matrix, tests and
+features still waiting in the open order, delivery and reporting PRs.
+
 ### Demo accounts
 
 PR #100 provides these accounts in `data/users.json`. All four use `demo1234`:

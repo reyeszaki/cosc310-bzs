@@ -18,7 +18,10 @@ from app.schema.cart_schema import Cart, CartItemCreate, CartItemUpdate
 from app.services.cart_service import CartService
 
 
-router = APIRouter(prefix="/cart", tags=["cart"])
+router = APIRouter(prefix="/cart", tags=["cart"], responses={
+    401: {"description": "Missing or invalid token, or inactive account"},
+    403: {"description": "Customer access required"},
+})
 
 
 restaurants = RestaurantRepository()

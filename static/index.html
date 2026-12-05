@@ -21,7 +21,7 @@
   <h1>Food Delivery Portal</h1>
 
   <section>
-    <h2>Customer Account</h2>
+    <h2>Your Account</h2>
     <p id="accountStatus" role="status">Not signed in.</p>
     <div id="signInForms" class="row">
       <form class="col" id="registerForm" onsubmit="registerCustomer(event)">
@@ -78,6 +78,11 @@
       <p>Leave blank to remove the owner. This must be an existing active owner account.</p>
       <button>Save Owner</button>
     </form>
+    <div id="restaurantOrdersSection" hidden>
+      <h3>Incoming Orders</h3>
+      <button onclick="loadRestaurantOrders()">Refresh Orders</button>
+      <div id="restaurantOrders"></div>
+    </div>
 
     <!-- Edit Restaurant -->
     <div id="editRestaurantBox" class="card" style="display: none; background: #f9f9f9;">

@@ -56,6 +56,8 @@ async function viewDetails(restaurantId) {
   detailsSec.style.display = "block";
   toggleEditRestaurantBox(false);
   closeEditMenuItem();
+  document.getElementById("restaurantOrders").replaceChildren();
+  document.getElementById("restaurantOrdersSection").hidden = true;
 
   try {
     const resRest = await fetch(`/restaurants/${restaurantId}`);
@@ -76,6 +78,7 @@ async function viewDetails(restaurantId) {
 
     await loadMenu(restaurantId);
     refreshManagementControls();
+    await loadRestaurantOrders();
   } catch (err) {
     console.error(err);
   }
@@ -104,9 +107,7 @@ async function handleCreateRestaurant(event) {
       document.getElementById("createRestaurantForm").reset();
       loadRestaurants();
     } else {
-      const err = await res.json();
-      msg.style.color = "red";
-      msg.innerText = "Error: " + JSON.stringify(err.detail || err);
+      await showManagementError(res);
     }
   } catch (err) {
     document.getElementById("createMessage").innerText = err.message;
@@ -272,9 +273,7 @@ async function handleAddMenuItem(event) {
     document.getElementById("addMenuItemForm").reset();
     loadMenu(currentRestaurant.id);
   } else {
-    const err = await res.json();
-    msg.style.color = "red";
-    msg.innerText = "Error: " + JSON.stringify(err.detail || err);
+    await showManagementError(res);
   }
 }
 
@@ -322,9 +321,7 @@ async function handleUpdateMenuItem(event) {
     closeEditMenuItem();
     loadMenu(currentRestaurant.id);
   } else {
-    const err = await res.json();
-    msg.style.color = "red";
-    msg.innerText = "Error: " + JSON.stringify(err.detail || err);
+    await showManagementError(res);
   }
 }
 

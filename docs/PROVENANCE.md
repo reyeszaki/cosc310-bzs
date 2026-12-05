@@ -184,7 +184,6 @@ Each member should record their own AI use. Work written by a student using AI o
 - **AI tool:** Gemini.
 - **Influence:** Gemini drafted the delivery Pydantic schemas (`app/schema/delivery_schema.py`), thread-safe JSON repository (`app/repository/delivery_repo.py`), service-layer state machine and order status synchronization (`app/services/delivery_service.py`), FastAPI router endpoints (`app/api/routers/delivery_routers.py`), and user-story-aligned pytest suite (`tests/test_delivery.py`). Shawn integrated the router into `app/main.py` and executed local verification against the repository.
 - **Validation:** All delivery tests in `tests/test_delivery.py` and the full pytest suite passed locally, covering US-24 through US-28, NFR-2 role/ownership scoping, concurrent delivery creation, atomic JSON persistence, and strict schema validation.
-- **Review:** Shawn reviewed the generated modules, wiring, and test results before opening the Delivery Management PR; teammate review is pending.
 
 ## M3 reporting: order counts
 
@@ -244,3 +243,27 @@ Each member should record their own AI use. Work written by a student using AI o
 - **AI tool:** OpenAI Codex.
 - **Influence:** Codex helped update reporting from main and resolve router registration and provenance conflicts. Both delivery and reporting routes were kept; report calculations were unchanged.
 - **Validation:** All 221 tests passed with delivery included. JavaScript syntax and diff checks passed, and committed data stayed unchanged.
+
+## M3 authentication and authorization review
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex helped audit the existing roles and open M3 PRs, add the owner/admin incoming-order view, fix management-session cleanup, document access errors, and draft focused permission tests. Existing login, checkout recovery and ownership checks were reused.
+- **Validation:** All 160 pytest cases passed, including 30 new authorization cases using temporary data. Browser checks with copies of the demo data covered all four roles, restaurant order access, session restoration and logout. JavaScript syntax and diff checks passed; committed data stayed unchanged. Docker was unavailable. Order lifecycle, reporting and delivery still need a final access check after their open PRs merge.
+
+## Authorization integration after delivery merged
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex helped reconcile the restaurant router and provenance notes with main. Incoming orders reuse the shared restaurant service, and the audit now records delivery as merged. Existing lifecycle and delivery behavior was preserved.
+- **Validation:** All 190 tests passed with delivery included. JavaScript syntax checks passed, and committed data stayed unchanged.
+
+## Authorization integration after lifecycle and reporting merged
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex helped update PR #107 from main after #104 and #105 merged. The restaurant router keeps owner order access and the shared service. Provenance notes for lifecycle, delivery, reporting and authorization were retained together, and the access audit was updated.
+- **Validation:** All 267 tests passed on the updated branch. JavaScript syntax and diff checks passed, no conflict markers remain, and committed data stayed unchanged.
