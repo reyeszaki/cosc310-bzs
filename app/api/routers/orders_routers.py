@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path
 
 from app.api.dependencies import get_order_service, require_role, user_service
 from app.api.routers.cart_routers import get_cart_service
-from app.schema.orders_schema import Order
+from app.schema.orders_schema import Order, UpdateOrderStatus
 from app.schema.users_schema import UserPublic
 from app.services.checkout_service import CheckoutService
 from app.services.orders_service import OrderService
@@ -64,3 +64,31 @@ def get_order(
         return service.get_order(user.id, order_id)
     except LookupError as error:
         raise HTTPException(status_code=404, detail=str(error))
+
+@router.patch("/orders/{order_id}/status", response_model=Order)
+def update_order_status(
+    request: UpdateOrderStatus,
+    order_id: int = Path(gt=0),
+    admin: UserPublic = Depends(require_role("admin")),
+    service: OrderService = Depends(get_order_service),
+) -> Order:
+    try:
+        return service.transition_order(order_id, request.status)
+    except LookupError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+
+
+@router.post("/orders/{order_id}/cancel", response_model=Order)
+def cancel_order(
+    order_id: int = Path(gt=0),
+    user: UserPublic = Depends(require_role("customer")),
+    service: OrderService = Depends(get_order_service),
+) -> Order:
+    try:
+        return service.cancel_order(user.id, order_id)
+    except LookupError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error

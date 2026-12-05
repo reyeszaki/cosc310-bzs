@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+from typing import Literal
 
 
 class OrderItem(BaseModel):
@@ -19,3 +20,6 @@ class Order(BaseModel):
     total: float
     status: str
     created_at: str
+
+class UpdateOrderStatus(BaseModel):
+    status: Literal["Preparing", "Ready"]
