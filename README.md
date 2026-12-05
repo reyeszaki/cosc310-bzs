@@ -233,3 +233,16 @@ This runs `scripts/seed_users.py`, skips existing emails, and does not reset the
 passwords or roles. The shipped data assigns the owner ID 2; if you use different
 user data, an admin can assign the correct owner through the UI. These accounts
 are for the course demo only.
+
+
+## Reporting
+
+Admins can load all three reports in Reports on the main page:
+
+- `GET /reports/orders-by-status`: counts by current status, including cancelled orders.
+- `GET /reports/revenue-by-restaurant`: saved revenue from delivered orders only.
+- `GET /reports/most-ordered-items`: delivered item quantities, highest first.
+
+Reports read saved orders without changing them. Empty data returns an empty list.
+See [reporting API notes](docs/reports-api.md) for access rules, historical labels,
+and tie handling. Run `python -m pytest tests/test_reports.py -q` for report tests.

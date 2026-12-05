@@ -185,6 +185,65 @@ Each member should record their own AI use. Work written by a student using AI o
 - **Influence:** Gemini drafted the delivery Pydantic schemas (`app/schema/delivery_schema.py`), thread-safe JSON repository (`app/repository/delivery_repo.py`), service-layer state machine and order status synchronization (`app/services/delivery_service.py`), FastAPI router endpoints (`app/api/routers/delivery_routers.py`), and user-story-aligned pytest suite (`tests/test_delivery.py`). Shawn integrated the router into `app/main.py` and executed local verification against the repository.
 - **Validation:** All delivery tests in `tests/test_delivery.py` and the full pytest suite passed locally, covering US-24 through US-28, NFR-2 role/ownership scoping, concurrent delivery creation, atomic JSON persistence, and strict schema validation.
 
+## M3 reporting: order counts
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex drafted the order-count service, response model, admin endpoint, frontend controls, tests and reporting notes. The implementation reuses the existing order repository and authentication dependencies.
+- **Validation:** All 16 reporting tests and all 109 tests in the complete suite passed. Chrome checks with temporary data covered admin access, displayed counts, empty results, request errors, session restoration, logout and customer rejection. JavaScript syntax and diff checks passed. Committed data was unchanged. Docker images were inspected but not built for this step.
+
+
+## M3 reporting: restaurant revenue
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** After Jean reviewed the order-count report, Codex drafted the revenue calculation, response model, admin endpoint, frontend display and separate regression tests. Revenue uses saved totals from delivered orders and does not query current menu prices.
+- **Validation:** The reporting suite has 38 passing cases, including 22 revenue cases. All 131 tests in the complete suite passed. Chrome checks with temporary data covered delivered-only revenue, currency formatting, missing-name fallback, empty results, request errors, logout clearing and customer rejection. Committed data remained unchanged. Docker images were not built in this step.
+
+
+## M3 reporting: most-ordered items
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** After Jean approved continuing, Codex drafted the item-popularity report, response model, admin endpoint, frontend display and separate regression tests. The report uses delivered item quantities and saved names, with ties ordered by restaurant and item IDs.
+- **Validation:** All 61 reporting cases passed, including 23 new popularity cases, and all 154 tests passed in the complete suite. Chrome checks with temporary data covered all three reports, quantities, sorting, ties, historical labels, empty/error results, access controls, session restoration and logout clearing. JavaScript syntax and diff checks passed. Data files were unchanged. Docker was unavailable, so no image build was run.
+
+
+## Reporting integration after checkout recovery merged
+
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex retained both provenance histories when updating from main and corrected the revenue integration test to compare against the restaurant name saved by checkout. The missing-name fallback test remains separate.
+- **Validation:** All 191 tests passed. JavaScript syntax checks passed, and Chrome checks with temporary data covered all three reports, empty/error results, access restrictions, session restoration and logout. Application data remained unchanged.
+
+## M3 order lifecycle
+
+- **Student:** Keyan Sharifpour.
+- **Artifact:** Order status transitions and customer cancellation in PR [#104](https://github.com/reyeszaki/cosc310-bzs/pull/104).
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Purpose:** Move orders from Placed to Preparing and Ready, and allow customers to cancel their own eligible orders.
+- **Influence:** Codex helped draft the transition rules and expected-status check used to reject changes based on an outdated order state.
+
+## PR #104 integration fixes
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex helped merge main, apply the three supplied replacement files, preserve checkout and management changes, and add lifecycle and delivery integration tests. Keyan's original lifecycle work and Shawn's delivery implementation were retained.
+- **Validation:** All 176 tests passed, including 16 new lifecycle cases using temporary accounts and JSON files. They cover transitions, cancellation ownership, stale status checks, and a checkout-to-delivery workflow. JavaScript syntax checks passed, no conflict markers remain, and committed data stayed unchanged.
+
+## Reporting integration after delivery merged
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex helped update reporting from main and resolve router registration and provenance conflicts. Both delivery and reporting routes were kept; report calculations were unchanged.
+- **Validation:** All 221 tests passed with delivery included. JavaScript syntax and diff checks passed, and committed data stayed unchanged.
+
 ## M3 authentication and authorization review
 
 - **Student:** Jean Zachary Reyes.
@@ -200,3 +259,11 @@ Each member should record their own AI use. Work written by a student using AI o
 - **AI tool:** OpenAI Codex.
 - **Influence:** Codex helped reconcile the restaurant router and provenance notes with main. Incoming orders reuse the shared restaurant service, and the audit now records delivery as merged. Existing lifecycle and delivery behavior was preserved.
 - **Validation:** All 190 tests passed with delivery included. JavaScript syntax checks passed, and committed data stayed unchanged.
+
+## Authorization integration after lifecycle and reporting merged
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex helped update PR #107 from main after #104 and #105 merged. The restaurant router keeps owner order access and the shared service. Provenance notes for lifecycle, delivery, reporting and authorization were retained together, and the access audit was updated.
+- **Validation:** All 267 tests passed on the updated branch. JavaScript syntax and diff checks passed, no conflict markers remain, and committed data stayed unchanged.

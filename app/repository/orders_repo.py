@@ -18,19 +18,28 @@ class OrderRepository:
                 return json.load(source)
 
     def get_by_id(self, order_id: int) -> dict | None:
-        for order in self.get_all():
-            if order["id"] == order_id:
-                return order
-        return None
+        with self._lock:
+            for order in self.get_all():
+                if order["id"] == order_id:
+                    return order
+            return None
 
     def get_by_checkout(self, customer_id: int, checkout_id: str) -> dict | None:
         # The old shared ID cannot identify which cart created an order.
         if checkout_id == "legacy":
             return None
-        for order in self.get_all():
-            if order["customer_id"] == customer_id and order.get("checkout_id") == checkout_id:
-                return order
-        return None
+        with self._lock:
+            for order in self.get_all():
+                if order["customer_id"] == customer_id and order.get("checkout_id") == checkout_id:
+                    return order
+            return None
+
+    def _save_all(self, orders: list[dict]) -> None:
+        self.data_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary_path = self.data_path.with_suffix(".tmp")
+        with temporary_path.open("w", encoding="utf-8") as target:
+            json.dump(orders, target, indent=2, allow_nan=False)
+        temporary_path.replace(self.data_path)
 
     def create(self, fields: dict) -> dict:
         with self._lock:
@@ -42,23 +51,22 @@ class OrderRepository:
             saved_order = fields.copy()
             saved_order["id"] = new_id
             orders.append(saved_order)
-            self.data_path.parent.mkdir(parents=True, exist_ok=True)
-            temporary_path = self.data_path.with_suffix(".tmp")
-            with temporary_path.open("w", encoding="utf-8") as target:
-                json.dump(orders, target, indent=2, allow_nan=False)
-            temporary_path.replace(self.data_path)
+            self._save_all(orders)
             return saved_order
 
-    def update_status(self, order_id: int, new_status: str) -> dict | None:
+    def update_status(
+        self,
+        order_id: int,
+        new_status: str,
+        expected_status: str | None = None,
+    ) -> dict | None:
         with self._lock:
             orders = self.get_all()
             for order in orders:
                 if order["id"] == order_id:
+                    if expected_status is not None and order["status"] != expected_status:
+                        raise ValueError("Order status changed. Refresh and try again.")
                     order["status"] = new_status
-                    self.data_path.parent.mkdir(parents=True, exist_ok=True)
-                    temporary_path = self.data_path.with_suffix(".tmp")
-                    with temporary_path.open("w", encoding="utf-8") as target:
-                        json.dump(orders, target, indent=2, allow_nan=False)
-                    temporary_path.replace(self.data_path)
+                    self._save_all(orders)
                     return order
             return None

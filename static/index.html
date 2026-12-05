@@ -191,7 +191,24 @@
     <p id="createMessage"></p>
   </section>
 
+  <section id="reportsSection" hidden>
+    <h2>Reports</h2>
+    <h3>Order counts by status</h3>
+    <button onclick="loadOrderCounts()">Load Order Counts</button>
+    <p id="reportsMessage" role="status"></p>
+    <div id="orderStatusCounts"></div>
+    <h3>Revenue by restaurant</h3>
+    <button onclick="loadRestaurantRevenue()">Load Restaurant Revenue</button>
+    <p id="revenueMessage" role="status"></p>
+    <div id="restaurantRevenue"></div>
+    <h3>Most-ordered menu items</h3>
+    <button onclick="loadMostOrderedItems()">Load Most-Ordered Items</button>
+    <p id="popularItemsMessage" role="status"></p>
+    <div id="mostOrderedItems"></div>
+  </section>
+
   <script src="/app.js"></script>
+  <script src="/reports.js"></script>
   <script src="/customer.js"></script>
 </body>
 </html>

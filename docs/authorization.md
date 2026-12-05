@@ -1,8 +1,8 @@
 # M3 access checks
 
-This audit uses main at `97bfa90` and the M3 role requirements supplied by the team.
-Delivery management from #106 is included. Order lifecycle (#104) and reporting
-(#105) are still separate PRs and need a final access check after integration.
+This audit uses main at `967e53a` and the M3 role requirements supplied by the team.
+Delivery management (#106), order lifecycle (#104) and reporting (#105) are now
+merged and included in this branch. Their access checks are covered by the combined suite.
 
 ## Permissions
 
@@ -18,12 +18,12 @@ Delivery management from #106 is included. Order lifecycle (#104) and reporting
 | Edit/delete restaurant or menu items | Owner of that restaurant, or admin | Already implemented |
 | Assign or remove restaurant ownership | Admin only; selected owner must be active | Already implemented |
 | Read incoming restaurant orders | Assigned owner or admin | Added `GET /restaurants/{restaurant_id}/orders` and browser view |
-| Cancel an eligible order | Own customer account | Pending #104; its code uses the authenticated customer ID |
-| Update restaurant order status | Assigned owner or admin; existing state rules still apply | #104 currently permits admins only; owner access remains a handoff |
+| Cancel an eligible order | Own customer account | Implemented in merged #104; uses the authenticated customer ID |
+| Update restaurant order status | Assigned owner or admin; existing state rules still apply | Merged #104 permits admins only; owner access remains outstanding |
 | Create deliveries and assign drivers | Assigned restaurant owner or admin | Implemented in merged #106 |
 | Read deliveries | Own customer, assigned driver, assigned restaurant owner, or admin | Implemented in merged #106 |
 | Update delivery progress | Assigned driver or admin; valid transitions only | Implemented in merged #106 |
-| All three reports | Admin only; read-only | In open #105; not registered on main |
+| All three reports | Admin only; read-only | Implemented in merged #105 |
 
 No manager role was added. The existing roles are customer, owner, driver and admin.
 Static pages are public shells; private data and mutations require backend access
@@ -76,15 +76,15 @@ temporary copies of demo data, rather than the committed records.
 
 ## Remaining integration work
 
-- #104 owns cancellation and order transitions. Its status route still needs the
-  restaurant ownership check before an owner can use it. Accept/reject behavior
-  is not implemented on main and must be reconciled with that PR's state model.
+- #104 supplies cancellation and order transitions. Its status route is admin-only;
+  owner access still needs a restaurant ownership check. Separate accept/reject
+  behavior is not implemented and remains outside this reconciliation.
 - #106 supplies delivery authorization. Its duplicate-create, order-status
   synchronization and failed-save retry fixes are included. The driver list shows
-  assigned deliveries, not an unassigned offer queue. Final lifecycle compatibility
-  still depends on integrating #104.
-- #105 already protects each report with the shared admin dependency. Keep those
-  checks when integrating the reporting page; no calculation changes are needed here.
+  assigned deliveries, not an unassigned offer queue. Lifecycle compatibility is
+  tested with merged #104, including the complete checkout-to-delivery workflow.
+- Merged #105 protects each report with the shared admin dependency. Those checks
+  and report calculations are unchanged.
 - Admin user listing/deactivation in #81 is not implemented on main. This branch
   does not add that separate management feature or claim the story is complete.
 - Docker was unavailable locally. The two-image build and proxy flow still need
