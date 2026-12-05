@@ -6,6 +6,7 @@ from app.api.routers import (
     delivery_routers,
     menu_routers,
     orders_routers,
+    reports_routers,
     restaurant_routers,
     users_routers,
 )
@@ -22,6 +23,7 @@ app.include_router(users_routers.router)
 app.include_router(cart_routers.router)
 app.include_router(orders_routers.router)
 app.include_router(delivery_routers.router)
+app.include_router(reports_routers.router)
 
 @app.get(
     "/health",
