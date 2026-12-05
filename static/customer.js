@@ -44,12 +44,9 @@ async function customerRequest(path, method = "GET", data = null, authenticated 
 function resetCustomer() {
   customerToken = "";
   customer = null;
-<<<<<<< HEAD
   cartCheckoutId = null;
   pendingCheckoutId = null;
-=======
   refreshManagementControls();
->>>>>>> 280c6c11f15f8f889ce9f1f264c83343ab21e5a3
   sessionStorage.removeItem("customerToken");
   document.getElementById("signInForms").hidden = false;
   document.getElementById("customerAccount").hidden = true;

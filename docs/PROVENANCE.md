@@ -1,4 +1,4 @@
-# AI Use and Provenance
+﻿# AI Use and Provenance
 
 ## PR #45 review follow-up
 
@@ -49,7 +49,7 @@
 - **Label:** AI-ASSISTED
 - **AI tool:** OpenAI Codex and PyCharm code-completion suggestions.
 - **Purpose:** Implement returning, creating, updating, and deleting restaurant data, with tests for successful and invalid requests.
-- **Influence:** I used Codex guidance and PyCharm code-completion suggestions while developing the functions and tests. The implementation follows user → route → service → repository → JSON storage.
+- **Influence:** I used Codex guidance and PyCharm code-completion suggestions while developing the functions and tests. The implementation follows user â†’ route â†’ service â†’ repository â†’ JSON storage.
 - **Validation:** I reviewed the code, tested the FastAPI endpoints locally, and ran pytest checks for successful requests and invalid input. All tests passed on my local machine.
 - **PRs:** [#32](https://github.com/reyeszaki/cosc310-bzs/pull/32), [#40](https://github.com/reyeszaki/cosc310-bzs/pull/40).
 
@@ -76,7 +76,7 @@
 - **Validation:** 14 tests passed locally and in GitHub Actions. I manually tested each filter in `/docs`, including `?is_open=maybe` returning 422. I can explain every line.
 - **PR:** [#33](https://github.com/reyeszaki/cosc310-bzs/pull/33)
 
-## Part C simplification — 2026-10-23
+## Part C simplification â€” 2026-10-23
 
 - **Student(s):** Jean Zachary Reyes
 - **Artifact:** Menu router, service, repository, schemas, `tests/test_menus.py`, the menu update request in `static/app.js`, `docs/menu-api.md`, and the README menu/testing sections.
@@ -124,7 +124,25 @@ Each member should record their own AI use. Work written by a student using AI o
 - **Validation:** All 58 pytest tests passed. Browser checks with temporary data covered signing in, editing the cart, placing an order, viewing orders and signing out. A full server restart was not tested.
 - **Limitations:** Owner/admin permissions and protection against repeated or simultaneous checkouts still need work.
 
-<<<<<<< HEAD
+## Restaurant and menu permissions
+
+- **Student(s):** Jean Zachary Reyes.
+- **Artifact:** Restaurant/menu permission checks, owner assignment, management controls and requests in the frontend, tests and documentation.
+- **Label:** AI-ASSISTED (development workflow)
+- **AI tool:** OpenAI Codex.
+- **Influence:** I asked Codex to connect the existing account roles to restaurant/menu management. It generated the draft changes, tests and documentation. My review and teammate review are still pending.
+- **Validation:** All 66 pytest tests passed locally, including 8 new access tests. Chrome checks with temporary data passed customer restrictions, owner edits and admin owner assignment. A full server restart was not tested.
+- **Limitations:** There is no public role-promotion endpoint or complete admin user-management dashboard. The demo account setup is now supplied by PR #100.
+
+
+## Management permissions reconciliation with main
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex helped reconcile PR #94 with main after PR #100, keep the existing demo seed setup, assign the demo restaurant, update the setup notes, and check management access.
+- **Validation:** All 90 pytest tests passed locally. Chrome checks with temporary data covered the shipped owner editing its restaurant and menu, customer and driver restrictions, admin ownership assignment, customer checkout, and session restoration after a page reload. JavaScript syntax and diff checks passed. Docker and a full server restart were not tested.
+- **Review:** Jean and teammate review are pending. The earlier validation counts above describe those earlier versions.
 
 ## M3 checkout recovery
 
@@ -146,30 +164,43 @@ Each member should record their own AI use. Work written by a student using AI o
 - **Validation:** Codex ran the focused checkout tests, the full pytest suite, and checked the name and ID fallback in the order card renderer.
 
 ## PR #102 review fixes
-=======
-## Restaurant and menu permissions
-
-- **Student(s):** Jean Zachary Reyes.
-- **Artifact:** Restaurant/menu permission checks, owner assignment, management controls and requests in the frontend, tests and documentation.
-- **Label:** AI-ASSISTED (development workflow)
-- **AI tool:** OpenAI Codex.
-- **Influence:** I asked Codex to connect the existing account roles to restaurant/menu management. It generated the draft changes, tests and documentation. My review and teammate review are still pending.
-- **Validation:** All 66 pytest tests passed locally, including 8 new access tests. Chrome checks with temporary data passed customer restrictions, owner edits and admin owner assignment. A full server restart was not tested.
-- **Limitations:** There is no public role-promotion endpoint or complete admin user-management dashboard. The demo account setup is now supplied by PR #100.
-
-
-## Management permissions reconciliation with main
->>>>>>> 280c6c11f15f8f889ce9f1f264c83343ab21e5a3
 
 - **Student:** Jean Zachary Reyes.
 - **Label:** AI-ASSISTED.
 - **AI tool:** OpenAI Codex.
-<<<<<<< HEAD
 - **Influence:** Codex reviewed the checkout changes against main, corrected legacy cart IDs and validation timing, added locking around order reads, and drafted the regression tests and updated notes.
 - **Validation:** All 107 pytest tests passed, including 15 new regression cases. JavaScript checks covered empty-cart controls and keeping the original checkout ID for a retry. Data files were checked before and after testing and still match main. A full browser walkthrough and Windows testing were not run for these fixes.
 - **Review:** Jean and teammate review are pending. No Order Lifecycle implementation was added.
-=======
-- **Influence:** Codex helped reconcile PR #94 with main after PR #100, keep the existing demo seed setup, assign the demo restaurant, update the setup notes, and check management access.
-- **Validation:** All 90 pytest tests passed locally. Chrome checks with temporary data covered the shipped owner editing its restaurant and menu, customer and driver restrictions, admin ownership assignment, customer checkout, and session restoration after a page reload. JavaScript syntax and diff checks passed. Docker and a full server restart were not tested.
-- **Review:** Jean and teammate review are pending. The earlier validation counts above describe those earlier versions.
->>>>>>> 280c6c11f15f8f889ce9f1f264c83343ab21e5a3
+
+## PR #102 main conflict resolution
+
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex combined the management-control and checkout-state reset changes and retained both sets of provenance notes after PR #94 merged. Main's password-change work was kept unchanged.
+- **Validation:** All 130 tests passed. Chrome checks with temporary data covered owner edits, customer/driver restrictions, admin assignment, customer checkout, logout, and session restoration. Checkout retry JavaScript checks passed. Docker still starts one Uvicorn worker.
+
+## M3 delivery management
+
+- **Student:** Shawn James Goh.
+- **Label:** AI-ASSISTED.
+- **AI tool:** Gemini.
+- **Influence:** Gemini drafted the delivery Pydantic schemas (`app/schema/delivery_schema.py`), thread-safe JSON repository (`app/repository/delivery_repo.py`), service-layer state machine and order status synchronization (`app/services/delivery_service.py`), FastAPI router endpoints (`app/api/routers/delivery_routers.py`), and user-story-aligned pytest suite (`tests/test_delivery.py`). Shawn integrated the router into `app/main.py` and executed local verification against the repository.
+- **Validation:** All delivery tests in `tests/test_delivery.py` and the full pytest suite passed locally, covering US-24 through US-28, NFR-2 role/ownership scoping, concurrent delivery creation, atomic JSON persistence, and strict schema validation.
+- **Review:** Shawn reviewed the generated modules, wiring, and test results before opening the Delivery Management PR; teammate review is pending.
+
+## M3 order lifecycle
+
+- **Student:** Keyan Sharifpour.
+- **Artifact:** Order status transitions and customer cancellation in PR [#104](https://github.com/reyeszaki/cosc310-bzs/pull/104).
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Purpose:** Move orders from Placed to Preparing and Ready, and allow customers to cancel their own eligible orders.
+- **Influence:** Codex helped draft the transition rules and expected-status check used to reject changes based on an outdated order state.
+
+## PR #104 integration fixes
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex helped merge main, apply the three supplied replacement files, preserve checkout and management changes, and add lifecycle and delivery integration tests. Keyan's original lifecycle work and Shawn's delivery implementation were retained.
+- **Validation:** All 176 tests passed, including 16 new lifecycle cases using temporary accounts and JSON files. They cover transitions, cancellation ownership, stale status checks, and a checkout-to-delivery workflow. JavaScript syntax checks passed, no conflict markers remain, and committed data stayed unchanged.

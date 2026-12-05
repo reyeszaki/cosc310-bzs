@@ -1,7 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from fastapi.security import HTTPAuthorizationCredentials
-
-from app.api.dependencies import bearer, get_current_user, require_role, user_service
+from app.api.dependencies import get_bearer_token, get_current_user, require_role, user_service
 from app.schema.users_schema import CreateUser, LoginRequest, LoginResponse, UpdateUser, UserPublic, ChangePassword
 
 router = APIRouter(tags=["accounts"])
@@ -45,10 +43,10 @@ def login(request: LoginRequest) -> LoginResponse:
     responses={401: {"description": "Not authenticated"}},
 )
 def logout(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+    token: str = Depends(get_bearer_token),
     user: UserPublic = Depends(get_current_user),
 ) -> Response:
-    user_service.logout(credentials.credentials)
+    user_service.logout(token)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -117,10 +115,10 @@ def get_user(user_id: int, admin: UserPublic = Depends(require_role("admin"))) -
     },
 )
 def change_password(request:ChangePassword,
-                    credentials: HTTPAuthorizationCredentials | None=Depends(bearer), 
+                    token: str= Depends(get_bearer_token) ,
                     user: UserPublic=Depends(get_current_user)) -> Response:
     try: 
-        user_service.change_password(user.id, request, credentials.credentials)
+        user_service.change_password(user.id, request, token)
     except PermissionError as exc:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc))
     except ValueError as exc:

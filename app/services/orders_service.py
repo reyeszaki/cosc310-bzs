@@ -15,8 +15,14 @@ class OrderService:
         self.repository = repository
 
     def create_order(
-        self, customer_id: int, restaurant_id: int, restaurant_name: str,
-        address: str, items: list[dict], total: float, checkout_id: str,
+        self,
+        customer_id: int,
+        restaurant_id: int,
+        restaurant_name: str,
+        address: str,
+        items: list[dict],
+        total: float,
+        checkout_id: str,
     ) -> Order:
         fields = {
             "customer_id": customer_id,
@@ -47,6 +53,7 @@ class OrderService:
             if order["customer_id"] == customer_id:
                 orders.append(Order(**order))
         return orders
+
     def transition_order(self, order_id: int, new_status: str) -> Order:
         order = self.repository.get_by_id(order_id)
         if order is None:
@@ -62,6 +69,10 @@ class OrderService:
             raise ValueError(f"Cannot change order from {order.status} to {new_status}")
 
         saved_order = self.repository.update_status(
-            order.id, order.status, new_status
+            order.id,
+            new_status,
+            expected_status=order.status,
         )
+        if saved_order is None:
+            raise LookupError("Order not found")
         return Order(**saved_order)
