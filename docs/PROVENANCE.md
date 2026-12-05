@@ -1,4 +1,4 @@
-﻿# AI Use and Provenance
+# AI Use and Provenance
 
 ## PR #45 review follow-up
 
@@ -49,7 +49,7 @@
 - **Label:** AI-ASSISTED
 - **AI tool:** OpenAI Codex and PyCharm code-completion suggestions.
 - **Purpose:** Implement returning, creating, updating, and deleting restaurant data, with tests for successful and invalid requests.
-- **Influence:** I used Codex guidance and PyCharm code-completion suggestions while developing the functions and tests. The implementation follows user â†’ route â†’ service â†’ repository â†’ JSON storage.
+- **Influence:** I used Codex guidance and PyCharm code-completion suggestions while developing the functions and tests. The implementation follows user → route → service → repository → JSON storage.
 - **Validation:** I reviewed the code, tested the FastAPI endpoints locally, and ran pytest checks for successful requests and invalid input. All tests passed on my local machine.
 - **PRs:** [#32](https://github.com/reyeszaki/cosc310-bzs/pull/32), [#40](https://github.com/reyeszaki/cosc310-bzs/pull/40).
 
@@ -76,7 +76,7 @@
 - **Validation:** 14 tests passed locally and in GitHub Actions. I manually tested each filter in `/docs`, including `?is_open=maybe` returning 422. I can explain every line.
 - **PR:** [#33](https://github.com/reyeszaki/cosc310-bzs/pull/33)
 
-## Part C simplification â€” 2026-10-23
+## Part C simplification — 2026-10-23
 
 - **Student(s):** Jean Zachary Reyes
 - **Artifact:** Menu router, service, repository, schemas, `tests/test_menus.py`, the menu update request in `static/app.js`, `docs/menu-api.md`, and the README menu/testing sections.
@@ -179,11 +179,10 @@ Each member should record their own AI use. Work written by a student using AI o
 - **Influence:** Codex combined the management-control and checkout-state reset changes and retained both sets of provenance notes after PR #94 merged. Main's password-change work was kept unchanged.
 - **Validation:** All 130 tests passed. Chrome checks with temporary data covered owner edits, customer/driver restrictions, admin assignment, customer checkout, logout, and session restoration. Checkout retry JavaScript checks passed. Docker still starts one Uvicorn worker.
 
-## M3 delivery management
+## PR #106 revert
 
-- **Student:** Shawn James Goh.
+- **Student:** Jean Zachary Reyes.
 - **Label:** AI-ASSISTED.
-- **AI tool:** Gemini.
-- **Influence:** Gemini drafted the delivery Pydantic schemas (`app/schema/delivery_schema.py`), thread-safe JSON repository (`app/repository/delivery_repo.py`), service-layer state machine and order status synchronization (`app/services/delivery_service.py`), FastAPI router endpoints (`app/api/routers/delivery_routers.py`), and user-story-aligned pytest suite (`tests/test_delivery.py`). Shawn integrated the router into `app/main.py` and executed local verification against the repository.
-- **Validation:** All delivery tests in `tests/test_delivery.py` and the full pytest suite passed locally, covering US-24 through US-28, NFR-2 role/ownership scoping, concurrent delivery creation, atomic JSON persistence, and strict schema validation.
-- **Review:** Shawn reviewed the generated modules, wiring, and test results before opening the Delivery Management PR; teammate review is pending.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex prepared the requested revert of PR #106, restoring the implementation from before delivery management was merged. The original delivery work remains in Git history.
+- **Validation:** All 130 remaining tests passed. The code matches the version before #106; only this provenance note is additional.

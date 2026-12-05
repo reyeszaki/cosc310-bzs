@@ -48,17 +48,3 @@ class OrderRepository:
                 json.dump(orders, target, indent=2, allow_nan=False)
             temporary_path.replace(self.data_path)
             return saved_order
-
-    def update_status(self, order_id: int, new_status: str) -> dict | None:
-        with self._lock:
-            orders = self.get_all()
-            for order in orders:
-                if order["id"] == order_id:
-                    order["status"] = new_status
-                    self.data_path.parent.mkdir(parents=True, exist_ok=True)
-                    temporary_path = self.data_path.with_suffix(".tmp")
-                    with temporary_path.open("w", encoding="utf-8") as target:
-                        json.dump(orders, target, indent=2, allow_nan=False)
-                    temporary_path.replace(self.data_path)
-                    return order
-            return None
