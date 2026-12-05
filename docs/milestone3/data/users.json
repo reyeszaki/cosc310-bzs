@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Demo",
+    "last_name": "Customer",
+    "email": "customer@demo.ca",
+    "role": "customer",
+    "address": "123 Demo St, Kelowna",
+    "password_hash": "81be8da11c4f92de6c8b495c79f0db71$7c8df2dad3cd9a61c79566288348cc4a27224c725c057ab1172293ea4773d57d",
+    "is_active": true,
+    "id": 1
+  },
+  {
+    "name": "Demo",
+    "last_name": "Owner",
+    "email": "owner@demo.ca",
+    "role": "owner",
+    "address": null,
+    "password_hash": "da6058dfe333ccd4d5837a0981b00067$21bf1e9b1eaa10e0827503f7baad476ba19721bb0138fc83bb09372178ae0231",
+    "is_active": true,
+    "id": 2
+  },
+  {
+    "name": "Demo",
+    "last_name": "Driver",
+    "email": "driver@demo.ca",
+    "role": "driver",
+    "address": null,
+    "password_hash": "7faf45592434da7f5fd4fcc97af11d9d$697e88c5a8b3c8fa3ba8d24dd4a5aacef003b02d167dd70fe17cb29af99789fc",
+    "is_active": true,
+    "id": 3
+  },
+  {
+    "name": "Demo",
+    "last_name": "Admin",
+    "email": "admin@demo.ca",
+    "role": "admin",
+    "address": null,
+    "password_hash": "8edba63917149e002bf6be412a4b4139$ca4d64a8c927d7c298c8d62d0475bee77c7107b4a85db475773b60c808620b64",
+    "is_active": true,
+    "id": 4
+  }
+]

@@ -1,8 +1,63 @@
 # BZS — Food Delivery App
 
-Team BZS's COSC 310 Milestone 1 restaurant and menu application. A browser frontend served by FastAPI connects restaurant discovery, details, restaurant management, and menu management to persistent JSON storage.
+Team BZS's COSC 310 food-delivery application (Milestone 3 release). Customers order from restaurants, owners and admins manage restaurants and orders, drivers complete deliveries, and admins view reports. A browser frontend talks to a FastAPI backend that stores data in JSON files.
 
-## Milestone 1 scope
+## Milestone 3: Dockerized release (`m3-release`)
+
+### Run from the submitted images (no build needed)
+
+Requires Docker Desktop (or Docker Engine with Compose v2).
+
+1. Download `backend-m3.tar` and `frontend-m3.tar` (links are in the Canvas submission).
+2. Load the images:
+
+   ```
+   docker load -i backend-m3.tar
+   docker load -i frontend-m3.tar
+   ```
+
+3. From the repository root (or `docs/milestone3/`), start both containers:
+
+   ```
+   docker compose up --no-build
+   ```
+
+4. Open the app at **http://127.0.0.1:8080**. The API runs at http://127.0.0.1:8000, with interactive OpenAPI docs at http://127.0.0.1:8000/docs.
+5. Stop with `Ctrl+C`, then `docker compose down`. Running `down` resets the app to the original demo data.
+
+### Demo accounts (password for all: `demo1234`)
+
+| Role | Email | Notes |
+|---|---|---|
+| Customer | `customer@demo.ca` | Has a saved delivery address |
+| Owner | `owner@demo.ca` | Owns restaurant 1 (Ichiraku Ramen) |
+| Driver | `driver@demo.ca` | |
+| Admin | `admin@demo.ca` | Order status, deliveries and reports |
+
+### Standard fulfillment scenario
+
+1. **Customer:** open Ichiraku Ramen, add items to the cart, check out. The order is **Placed**.
+2. **Owner:** open Ichiraku Ramen to see it under **Incoming Orders**.
+3. **Admin:** move the order to **Preparing**, then **Ready**. Create a delivery and assign `driver@demo.ca`.
+4. **Driver:** set the delivery to **Out for Delivery**, then **Delivered**. The order becomes **Delivered**.
+5. **Admin:** the reports show the delivered order (status counts, revenue by restaurant, most-ordered items).
+
+### Build from source (optional)
+
+```
+docker compose build
+docker compose up
+```
+
+### Automated tests
+
+```
+pip install -r requirements.txt
+python -m pytest
+```
+
+
+## Milestone 1 scope (original vertical slice)
 
 - View restaurants; search names and filter by cuisine and open/closed status.
 - View a selected restaurant's details and menu.
@@ -12,7 +67,7 @@ Team BZS's COSC 310 Milestone 1 restaurant and menu application. A browser front
 - Validate requests through the API.
 - Preserve successful changes across application restarts.
 
-Authentication, accounts, carts, orders, payments, and delivery tracking are outside this slice.
+Milestones 2 and 3 added accounts and roles, cart, checkout, the order lifecycle, delivery management and reporting (see the sections below). Payments are out of scope.
 
 ## Requirements and setup
 
@@ -121,11 +176,9 @@ Tests inject temporary repository paths so writes do not change the committed de
 python -m pytest -q
 ```
 
-The current suite has 39 tests covering health, restaurant reads/search, selected restaurant errors, menu management, validation, filtering, ownership, and persistence. Menu tests use temporary files and straightforward test functions like the restaurant tests. They check saved JSON and reload it through new repository objects.
+The current suite has 267 tests covering accounts and authorization, restaurants and menus, cart, checkout recovery, order lifecycle, delivery, reports and end-to-end workflows. Menu tests use temporary files and straightforward test functions like the restaurant tests. They check saved JSON and reload it through new repository objects.
 
 [GitHub Actions](.github/workflows/pytest.yml) runs pytest on Python 3.10 for pushes to `main` and pull requests targeting `main`. Local setup uses Python 3.14.0. The existing Starlette/httpx TestClient deprecation warning remains.
-
-The application, tests, and CI in this PR have been restored to their pre-review versions. The additional integration fixes and tests were removed at my request because they changed other members' parts. The earlier 70-test/browser results apply to that removed implementation, not the current code.
 
 ## Integration issues for team review
 
@@ -205,8 +258,7 @@ See `docs/management-access.md` for local manager setup, API rules and test step
 
 Owners and admins can also view incoming orders when opening a restaurant they
 manage. Customer order history stays private to the signed-in customer. See
-[the M3 access audit](docs/authorization.md) for the permission matrix, tests and
-features still waiting in the open order, delivery and reporting PRs.
+[the M3 access audit](docs/authorization.md) for the permission matrix and tests.
 
 ### Demo accounts
 
