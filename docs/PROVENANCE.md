@@ -184,6 +184,7 @@ Each member should record their own AI use. Work written by a student using AI o
 - **AI tool:** Gemini.
 - **Influence:** Gemini drafted the delivery Pydantic schemas (`app/schema/delivery_schema.py`), thread-safe JSON repository (`app/repository/delivery_repo.py`), service-layer state machine and order status synchronization (`app/services/delivery_service.py`), FastAPI router endpoints (`app/api/routers/delivery_routers.py`), and user-story-aligned pytest suite (`tests/test_delivery.py`). Shawn integrated the router into `app/main.py` and executed local verification against the repository.
 - **Validation:** All delivery tests in `tests/test_delivery.py` and the full pytest suite passed locally, covering US-24 through US-28, NFR-2 role/ownership scoping, concurrent delivery creation, atomic JSON persistence, and strict schema validation.
+- **Review:** Shawn reviewed the generated modules, wiring, and test results before opening the Delivery Management PR; teammate review is pending.
 
 ## M3 reporting: order counts
 
@@ -218,6 +219,23 @@ Each member should record their own AI use. Work written by a student using AI o
 - **AI tool:** OpenAI Codex.
 - **Influence:** Codex retained both provenance histories when updating from main and corrected the revenue integration test to compare against the restaurant name saved by checkout. The missing-name fallback test remains separate.
 - **Validation:** All 191 tests passed. JavaScript syntax checks passed, and Chrome checks with temporary data covered all three reports, empty/error results, access restrictions, session restoration and logout. Application data remained unchanged.
+
+## M3 order lifecycle
+
+- **Student:** Keyan Sharifpour.
+- **Artifact:** Order status transitions and customer cancellation in PR [#104](https://github.com/reyeszaki/cosc310-bzs/pull/104).
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Purpose:** Move orders from Placed to Preparing and Ready, and allow customers to cancel their own eligible orders.
+- **Influence:** Codex helped draft the transition rules and expected-status check used to reject changes based on an outdated order state.
+
+## PR #104 integration fixes
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex helped merge main, apply the three supplied replacement files, preserve checkout and management changes, and add lifecycle and delivery integration tests. Keyan's original lifecycle work and Shawn's delivery implementation were retained.
+- **Validation:** All 176 tests passed, including 16 new lifecycle cases using temporary accounts and JSON files. They cover transitions, cancellation ownership, stale status checks, and a checkout-to-delivery workflow. JavaScript syntax checks passed, no conflict markers remain, and committed data stayed unchanged.
 
 ## Reporting integration after delivery merged
 
