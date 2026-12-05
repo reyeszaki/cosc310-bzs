@@ -9,7 +9,7 @@ from app.services.orders_service import OrderService
 
 router = APIRouter(tags=["orders"], responses={
     401: {"description": "Missing or invalid token, or inactive account"},
-    403: {"description": "Customer access required"},
+    403: {"description": "Not allowed for this role"},
 })
 
 

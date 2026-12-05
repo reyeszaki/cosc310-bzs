@@ -1,8 +1,8 @@
 # M3 access checks
 
-This audit uses main at `04e299d` and the M3 role requirements supplied by the team.
-It also checks the open order, reporting and delivery PRs. Those PRs are not part
-of this branch, so their features still need a final integration check after merging.
+This audit uses main at `97bfa90` and the M3 role requirements supplied by the team.
+Delivery management from #106 is included. Order lifecycle (#104) and reporting
+(#105) are still separate PRs and need a final access check after integration.
 
 ## Permissions
 
@@ -20,9 +20,9 @@ of this branch, so their features still need a final integration check after mer
 | Read incoming restaurant orders | Assigned owner or admin | Added `GET /restaurants/{restaurant_id}/orders` and browser view |
 | Cancel an eligible order | Own customer account | Pending #104; its code uses the authenticated customer ID |
 | Update restaurant order status | Assigned owner or admin; existing state rules still apply | #104 currently permits admins only; owner access remains a handoff |
-| Create deliveries and assign drivers | Assigned restaurant owner or admin | In open #106; not registered on main |
-| Read deliveries | Own customer, assigned driver, assigned restaurant owner, or admin | In open #106; not registered on main |
-| Update delivery progress | Assigned driver or admin; valid transitions only | In open #106; not registered on main |
+| Create deliveries and assign drivers | Assigned restaurant owner or admin | Implemented in merged #106 |
+| Read deliveries | Own customer, assigned driver, assigned restaurant owner, or admin | Implemented in merged #106 |
+| Update delivery progress | Assigned driver or admin; valid transitions only | Implemented in merged #106 |
 | All three reports | Admin only; read-only | In open #105; not registered on main |
 
 No manager role was added. The existing roles are customer, owner, driver and admin.
@@ -79,9 +79,10 @@ temporary copies of demo data, rather than the committed records.
 - #104 owns cancellation and order transitions. Its status route still needs the
   restaurant ownership check before an owner can use it. Accept/reject behavior
   is not implemented on main and must be reconciled with that PR's state model.
-- #106 owns delivery authorization. Recheck it after the reported duplicate-create,
-  order-status synchronization and failed-save recovery problems are fixed.
-  Its driver list currently shows assigned deliveries, not an unassigned offer queue.
+- #106 supplies delivery authorization. Its duplicate-create, order-status
+  synchronization and failed-save retry fixes are included. The driver list shows
+  assigned deliveries, not an unassigned offer queue. Final lifecycle compatibility
+  still depends on integrating #104.
 - #105 already protects each report with the shared admin dependency. Keep those
   checks when integrating the reporting page; no calculation changes are needed here.
 - Admin user listing/deactivation in #81 is not implemented on main. This branch
