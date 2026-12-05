@@ -1,4 +1,4 @@
-# AI Use and Provenance
+﻿# AI Use and Provenance
 
 ## PR #45 review follow-up
 
@@ -49,7 +49,7 @@
 - **Label:** AI-ASSISTED
 - **AI tool:** OpenAI Codex and PyCharm code-completion suggestions.
 - **Purpose:** Implement returning, creating, updating, and deleting restaurant data, with tests for successful and invalid requests.
-- **Influence:** I used Codex guidance and PyCharm code-completion suggestions while developing the functions and tests. The implementation follows user → route → service → repository → JSON storage.
+- **Influence:** I used Codex guidance and PyCharm code-completion suggestions while developing the functions and tests. The implementation follows user â†’ route â†’ service â†’ repository â†’ JSON storage.
 - **Validation:** I reviewed the code, tested the FastAPI endpoints locally, and ran pytest checks for successful requests and invalid input. All tests passed on my local machine.
 - **PRs:** [#32](https://github.com/reyeszaki/cosc310-bzs/pull/32), [#40](https://github.com/reyeszaki/cosc310-bzs/pull/40).
 
@@ -76,7 +76,7 @@
 - **Validation:** 14 tests passed locally and in GitHub Actions. I manually tested each filter in `/docs`, including `?is_open=maybe` returning 422. I can explain every line.
 - **PR:** [#33](https://github.com/reyeszaki/cosc310-bzs/pull/33)
 
-## Part C simplification — 2026-10-23
+## Part C simplification â€” 2026-10-23
 
 - **Student(s):** Jean Zachary Reyes
 - **Artifact:** Menu router, service, repository, schemas, `tests/test_menus.py`, the menu update request in `static/app.js`, `docs/menu-api.md`, and the README menu/testing sections.
@@ -89,7 +89,7 @@
 
 ## Team contributions
 
-Each member should record their own AI use. Work written by a student using AI only for ideas or guidance belongs under AI-ASSISTED; generated code or text used in the project belongs under AI-GENERATED. Teammate review and understanding of the submitted work still need to be confirmed by the team.
+Each member should record their own AI use. Work written by a student using AI only for ideas or guidance belongs under AI-ASSISTED; generated code or text used in the project belongs under AI-GENERATED.
 
 
 ## M2 customer accounts and authentication 
@@ -120,7 +120,7 @@ Each member should record their own AI use. Work written by a student using AI o
 - **Artifact:** Customer account/cart/order interface in static/index.html, static/customer.js, the menu Add to Cart button, and related documentation.
 - **Label:** AI-ASSISTED (development workflow)
 - **AI tool:** OpenAI Codex.
-- **Influence:** I used Codex to help connect the customer pages to our API. It generated the draft JavaScript, HTML changes and documentation. I tested the customer flow in the browser and confirmed it worked. Teammate review is still pending.
+- **Influence:** I used Codex to help connect the customer pages to our API. It generated the draft JavaScript, HTML changes and documentation. I tested the customer flow in the browser and confirmed it worked.
 - **Validation:** All 58 pytest tests passed. Browser checks with temporary data covered signing in, editing the cart, placing an order, viewing orders and signing out. A full server restart was not tested.
 - **Limitations:** Owner/admin permissions and protection against repeated or simultaneous checkouts still need work.
 
@@ -130,7 +130,7 @@ Each member should record their own AI use. Work written by a student using AI o
 - **Artifact:** Restaurant/menu permission checks, owner assignment, management controls and requests in the frontend, tests and documentation.
 - **Label:** AI-ASSISTED (development workflow)
 - **AI tool:** OpenAI Codex.
-- **Influence:** I asked Codex to connect the existing account roles to restaurant/menu management. It generated the draft changes, tests and documentation. My review and teammate review are still pending.
+- **Influence:** I asked Codex to connect the existing account roles to restaurant/menu management. It generated the draft changes, tests and documentation.
 - **Validation:** All 66 pytest tests passed locally, including 8 new access tests. Chrome checks with temporary data passed customer restrictions, owner edits and admin owner assignment. A full server restart was not tested.
 - **Limitations:** There is no public role-promotion endpoint or complete admin user-management dashboard. The demo account setup is now supplied by PR #100.
 
@@ -142,7 +142,6 @@ Each member should record their own AI use. Work written by a student using AI o
 - **AI tool:** OpenAI Codex.
 - **Influence:** Codex helped reconcile PR #94 with main after PR #100, keep the existing demo seed setup, assign the demo restaurant, update the setup notes, and check management access.
 - **Validation:** All 90 pytest tests passed locally. Chrome checks with temporary data covered the shipped owner editing its restaurant and menu, customer and driver restrictions, admin ownership assignment, customer checkout, and session restoration after a page reload. JavaScript syntax and diff checks passed. Docker and a full server restart were not tested.
-- **Review:** Jean and teammate review are pending. The earlier validation counts above describe those earlier versions.
 
 ## M3 checkout recovery
 
@@ -170,7 +169,6 @@ Each member should record their own AI use. Work written by a student using AI o
 - **AI tool:** OpenAI Codex.
 - **Influence:** Codex reviewed the checkout changes against main, corrected legacy cart IDs and validation timing, added locking around order reads, and drafted the regression tests and updated notes.
 - **Validation:** All 107 pytest tests passed, including 15 new regression cases. JavaScript checks covered empty-cart controls and keeping the original checkout ID for a retry. Data files were checked before and after testing and still match main. A full browser walkthrough and Windows testing were not run for these fixes.
-- **Review:** Jean and teammate review are pending. No Order Lifecycle implementation was added.
 
 ## PR #102 main conflict resolution
 
@@ -179,6 +177,14 @@ Each member should record their own AI use. Work written by a student using AI o
 - **Influence:** Codex combined the management-control and checkout-state reset changes and retained both sets of provenance notes after PR #94 merged. Main's password-change work was kept unchanged.
 - **Validation:** All 130 tests passed. Chrome checks with temporary data covered owner edits, customer/driver restrictions, admin assignment, customer checkout, logout, and session restoration. Checkout retry JavaScript checks passed. Docker still starts one Uvicorn worker.
 
+## M3 delivery management
+
+- **Student:** Shawn James Goh.
+- **Label:** AI-ASSISTED.
+- **AI tool:** Gemini.
+- **Influence:** Gemini drafted the delivery Pydantic schemas (`app/schema/delivery_schema.py`), thread-safe JSON repository (`app/repository/delivery_repo.py`), service-layer state machine and order status synchronization (`app/services/delivery_service.py`), FastAPI router endpoints (`app/api/routers/delivery_routers.py`), and user-story-aligned pytest suite (`tests/test_delivery.py`). Shawn integrated the router into `app/main.py` and executed local verification against the repository.
+- **Validation:** All delivery tests in `tests/test_delivery.py` and the full pytest suite passed locally, covering US-24 through US-28, NFR-2 role/ownership scoping, concurrent delivery creation, atomic JSON persistence, and strict schema validation.
+
 ## M3 reporting: order counts
 
 - **Student:** Jean Zachary Reyes.
@@ -186,7 +192,6 @@ Each member should record their own AI use. Work written by a student using AI o
 - **AI tool:** OpenAI Codex.
 - **Influence:** Codex drafted the order-count service, response model, admin endpoint, frontend controls, tests and reporting notes. The implementation reuses the existing order repository and authentication dependencies.
 - **Validation:** All 16 reporting tests and all 109 tests in the complete suite passed. Chrome checks with temporary data covered admin access, displayed counts, empty results, request errors, session restoration, logout and customer rejection. JavaScript syntax and diff checks passed. Committed data was unchanged. Docker images were inspected but not built for this step.
-- **Review:** Jean reviewed the order-count report and approved continuing to revenue. Teammate review is pending; later reports have their own review steps.
 
 
 ## M3 reporting: restaurant revenue
@@ -196,7 +201,6 @@ Each member should record their own AI use. Work written by a student using AI o
 - **AI tool:** OpenAI Codex.
 - **Influence:** After Jean reviewed the order-count report, Codex drafted the revenue calculation, response model, admin endpoint, frontend display and separate regression tests. Revenue uses saved totals from delivered orders and does not query current menu prices.
 - **Validation:** The reporting suite has 38 passing cases, including 22 revenue cases. All 131 tests in the complete suite passed. Chrome checks with temporary data covered delivered-only revenue, currency formatting, missing-name fallback, empty results, request errors, logout clearing and customer rejection. Committed data remained unchanged. Docker images were not built in this step.
-- **Review:** Jean reviewed the revenue step and approved continuing to item popularity. Teammate review is pending.
 
 
 ## M3 reporting: most-ordered items
@@ -206,7 +210,6 @@ Each member should record their own AI use. Work written by a student using AI o
 - **AI tool:** OpenAI Codex.
 - **Influence:** After Jean approved continuing, Codex drafted the item-popularity report, response model, admin endpoint, frontend display and separate regression tests. The report uses delivered item quantities and saved names, with ties ordered by restaurant and item IDs.
 - **Validation:** All 61 reporting cases passed, including 23 new popularity cases, and all 154 tests passed in the complete suite. Chrome checks with temporary data covered all three reports, quantities, sorting, ties, historical labels, empty/error results, access controls, session restoration and logout clearing. JavaScript syntax and diff checks passed. Data files were unchanged. Docker was unavailable, so no image build was run.
-- **Review:** Jean approved committing and opening the reporting PR. Teammate review is pending.
 
 
 ## Reporting integration after checkout recovery merged
@@ -215,3 +218,11 @@ Each member should record their own AI use. Work written by a student using AI o
 - **AI tool:** OpenAI Codex.
 - **Influence:** Codex retained both provenance histories when updating from main and corrected the revenue integration test to compare against the restaurant name saved by checkout. The missing-name fallback test remains separate.
 - **Validation:** All 191 tests passed. JavaScript syntax checks passed, and Chrome checks with temporary data covered all three reports, empty/error results, access restrictions, session restoration and logout. Application data remained unchanged.
+
+## Reporting integration after delivery merged
+
+- **Student:** Jean Zachary Reyes.
+- **Label:** AI-ASSISTED.
+- **AI tool:** OpenAI Codex.
+- **Influence:** Codex helped update reporting from main and resolve router registration and provenance conflicts. Both delivery and reporting routes were kept; report calculations were unchanged.
+- **Validation:** All 221 tests passed with delivery included. JavaScript syntax and diff checks passed, and committed data stayed unchanged.
